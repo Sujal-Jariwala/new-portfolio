@@ -1,0 +1,91 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import { formatDate } from '../../components/common/WritingCard';
+import { getWritings, type Writing } from '../../lib/writings';
+import PixelArt from '../../components/common/PixelArt';
+import { megaX } from '../../data/sprites';
+
+export async function getStaticPaths() {
+  const posts = await getWritings();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Writing };
+const { title, description, pubDate, category, readTime, heroImage, mediumUrl, draft } = post.data;
+const { Content } = await render(post);
+---
+
+<Layout title={`${title} · Sujal Jariwala`} description={description}>
+  <div class="read-progress" aria-hidden="true"></div>
+  <!-- Mega Charizard X rides the tip of the progress bar (CSS in global.css). -->
+  <div class="read-flyer" aria-hidden="true"><span class="flyby-bob"><PixelArt sprite={megaX} scale={1} /></span></div>
+  <main class="container-px max-w-[820px] pt-[140px] pb-10">
+    <a href="/writings" class="mb-10 inline-block font-display text-[10px] text-muted uppercase no-underline hover:text-flame">◀ All writing</a>
+
+    <article class="pixel-box bg-panel/95 [--bc:var(--color-ink)]">
+      {
+        heroImage && (
+          <div class="border-b-4 border-shadow">
+            {/* Astro's image optimizer: raster images become WebP in several
+                widths; SVGs stay vector (they're far smaller that way). */}
+            <Image
+              src={heroImage}
+              {...(heroImage.format !== 'svg' && {
+                widths: [600, 900, 1200, 1640],
+                sizes: '(min-width: 868px) 772px, calc(100vw - 48px)',
+              })}
+              alt=""
+              loading="eager"
+              fetchpriority="high"
+              class="aspect-[1200/630] h-auto w-full object-cover"
+              style={`view-transition-name: post-${post.id}`}
+            />
+          </div>
+        )
+      }
+
+      <header class="flex flex-col gap-5 border-b-4 border-dashed border-panel-2 px-8 pt-8 pb-7 max-sm:px-5">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="chip [--chip-bg:var(--color-flame)]">{category}</span>
+          {draft && <span class="chip [--chip-bg:var(--color-orange)]">Draft</span>}
+          <span class="text-lg text-muted">
+            <time datetime={pubDate.toISOString()}>{formatDate(pubDate.toISOString())}</time> · {readTime}
+          </span>
+        </div>
+        <h1 class="text-[clamp(18px,3vw,28px)] leading-[1.5] [text-shadow:4px_4px_0_var(--color-shadow)]">{title}</h1>
+        <p class="text-2xl text-muted">{description}</p>
+      </header>
+
+      <div
+        class="prose prose-invert max-w-none px-8 py-8 font-body text-[23px] leading-[1.45] max-sm:px-5
+          prose-headings:font-display prose-headings:font-normal prose-headings:text-flame
+          prose-h2:mt-12 prose-h2:text-[17px] prose-h2:leading-[1.6] prose-h3:text-sm
+          prose-p:text-[#dfe7ee] prose-strong:text-ink prose-em:text-gold
+          prose-a:text-flame prose-a:underline-offset-4 hover:prose-a:text-gold
+          prose-li:my-1 prose-li:marker:text-flame
+          prose-code:bg-bg-deep prose-code:px-1.5 prose-code:py-0.5 prose-code:font-body prose-code:text-orange prose-code:before:content-none prose-code:after:content-none
+          prose-pre:border-4 prose-pre:border-panel-2 prose-pre:bg-bg-deep! prose-pre:font-mono prose-pre:text-[15px] prose-pre:leading-[1.6]
+          [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:font-mono
+          prose-blockquote:border-l-4 prose-blockquote:border-flame prose-blockquote:text-muted
+          prose-hr:border-panel-2
+          prose-table:block prose-table:overflow-x-auto prose-table:text-[20px]
+          prose-thead:border-line prose-th:align-bottom prose-th:font-display prose-th:text-[10px] prose-th:font-normal prose-th:leading-[1.7] prose-th:text-flame
+          prose-td:leading-[1.25] prose-tr:border-panel-2"
+      >
+        <Content />
+      </div>
+
+      {
+        mediumUrl && (
+          <footer class="border-t-4 border-dashed border-panel-2 px-8 py-6 max-sm:px-5">
+            <a class="btn" href={mediumUrl} target="_blank" rel="noopener">
+              <span class="arrow">▶</span> Also on Medium
+            </a>
+          </footer>
+        )
+      }
+    </article>
+  </main>
+</Layout>

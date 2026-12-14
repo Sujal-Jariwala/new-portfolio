@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PixelArt from '../components/common/PixelArt';
+import { megaX } from '../data/sprites';
+
+// Blue flames rising up the sides of the box. Fixed positions, so every build is the same.
+const flames = Array.from({ length: 10 }, (_, i) => ({
+  left: i % 2 ? 84 + ((i * 7) % 12) : 4 + ((i * 7) % 12),
+  delay: (i * 0.47) % 3,
+  time: 2.4 + ((i * 0.6) % 1.6),
+}));
+---
+
+<Layout title="404 · Sujal Jariwala" description="This page doesn't exist. Mega Charizard X may have burned it.">
+  <main class="container-px grid min-h-svh place-items-center pt-[120px] pb-10">
+    <div
+      data-reveal="pop"
+      class="pixel-box relative flex w-full max-w-[640px] flex-col items-center gap-6 overflow-hidden bg-panel/95 px-6 pt-12 pb-10 text-center [--bc:var(--color-flame)]"
+    >
+      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+        {
+          flames.map((f) => (
+            <span
+              class="absolute bottom-8 size-2 animate-rise bg-flame opacity-0 shadow-[0_8px_0_0_var(--color-azure),0_16px_0_0_var(--color-cobalt)]"
+              style={`left: ${f.left}%; animation-delay: ${f.delay}s; animation-duration: ${f.time}s`}
+            />
+          ))
+        }
+      </div>
+
+      <div class="relative z-[1] flex flex-col items-center gap-6">
+        <p class="font-display text-[10px] text-lime uppercase"><span class="animate-blink">■</span> Error 404</p>
+        <span class="animate-hover">
+          <PixelArt sprite={megaX} scale={7} label="Mega Charizard X, pixel art" className="pixel-aura h-auto w-[min(224px,56vw)] animate-aura" />
+        </span>
+        <h1 class="text-[clamp(16px,3vw,26px)] leading-[1.6] text-flame [text-shadow:3px_3px_0_var(--color-cobalt),6px_6px_0_var(--color-shadow)]">
+          Page not found
+        </h1>
+        <p class="max-w-[38ch] text-2xl text-muted">
+          Mega Charizard X used <span class="text-flame">Flare Blitz</span>. It's super effective: this page is gone.
+        </p>
+        <a href="/" class="btn btn-primary"><span class="arrow">▶</span> Fly back home</a>
+      </div>
+    </div>
+  </main>
+</Layout>

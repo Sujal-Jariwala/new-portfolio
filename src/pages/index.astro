@@ -1,11 +1,32 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Home/Hero';
+import Landscape from '../components/Home/Landscape';
+import Partner from '../components/Home/Partner';
+import Inventory from '../components/Home/Inventory';
+import Quests from '../components/Home/Quests';
+import Writings from '../components/Home/Writings';
+import Contact from '../components/Home/Contact';
+import { getWritings, toSummary } from '../lib/writings';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const latest = await Promise.all((await getWritings()).slice(0, 2).map(toSummary));
 ---
 
+<!--
+  Each section is a React component from src/components/Home.
+  A client:* directive makes a section interactive in the browser;
+  sections without one are rendered to plain HTML and ship no JavaScript.
+  Children passed to an island (the Landscape) stay static HTML too.
+-->
 <Layout>
-	<Welcome />
+  <main>
+    <Hero client:load><Landscape /></Hero>
+    <!-- client:idle hydrates while the browser is idle after load, rather than
+         mid-scroll when the section appears, which could stutter. -->
+    <Partner client:idle />
+    <Inventory client:idle />
+    <Quests client:idle />
+    <Writings posts={latest} />
+    <Contact />
+  </main>
 </Layout>

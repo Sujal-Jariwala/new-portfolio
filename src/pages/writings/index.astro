@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SectionHead from '../../components/common/SectionHead';
+import WritingCard from '../../components/common/WritingCard';
+import { getWritings, toSummary } from '../../lib/writings';
+
+const posts = await Promise.all((await getWritings()).map(toSummary));
+---
+
+<Layout title="Writing · Sujal Jariwala" description="Notes from Sujal Jariwala's build log.">
+  <main class="container-px pt-[140px] pb-10">
+    <a href="/#writing" class="mb-10 inline-block font-display text-[10px] text-muted uppercase no-underline hover:text-flame">◀ Back to home</a>
+    <SectionHead num="✦" title="All writing" lead={`${posts.length} scroll${posts.length === 1 ? '' : 's'} in the library.`} />
+    <div class="grid gap-10 lg:grid-cols-2">
+      {posts.map((post) => <WritingCard post={post} />)}
+    </div>
+  </main>
+</Layout>

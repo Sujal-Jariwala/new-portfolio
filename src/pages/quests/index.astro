@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SectionHead from '../../components/common/SectionHead';
+import QuestGrid from '../../components/common/QuestGrid';
+import { quests } from '../../data/portfolio';
+
+const cleared = quests.filter((q) => q.status === 'cleared').length;
+---
+
+<Layout title="Quests · Sujal Jariwala" description="Everything Sujal Jariwala has built, and what he's building now.">
+  <main class="container-px pt-[140px] pb-10">
+    <a href="/#quests" class="mb-10 inline-block font-display text-[10px] text-muted uppercase no-underline hover:text-flame">◀ Back to home</a>
+    <SectionHead num="✦" title="All quests" lead={`${quests.length} quests in the log, ${cleared} cleared.`} />
+    <!-- client:idle: the demos inside the cards animate in the browser. -->
+    <QuestGrid quests={quests} client:idle />
+  </main>
+</Layout>

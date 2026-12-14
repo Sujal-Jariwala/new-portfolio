@@ -1,23 +1,82 @@
+---
+import '../styles/global.css';
+import Starfield from '../components/common/Starfield';
+import Nav from '../components/common/Nav';
+import Konami from '../components/common/Konami';
+import Footer from '../components/common/Footer';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Sujal Jariwala · Software Engineer',
+  description = 'Sujal Jariwala, software engineer working with React, TypeScript, Astro, Go, PostgreSQL, Rust and Cloudflare.',
+} = Astro.props;
+import logo from '../assets/logo.svg';
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#10111d" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={logo.src} />
+    <link rel="preload" href="/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <script is:inline>
+      // Runs before the first paint. Opt in to the scroll reveals in global.css
+      // only when the visitor hasn't asked for reduced motion.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      // Your partner stays Mega Evolved between visits (see scripts/mega.ts).
+      try {
+        if (localStorage.getItem('mega-x') === '1') document.documentElement.setAttribute('data-mega', '');
+      } catch {}
+      // Arriving through a page transition: show what's already on screen at
+      // once, so shared elements (a post's illustration) morph into view.
+      addEventListener('pagereveal', (e) => {
+        if (!e.viewTransition) return;
+        for (const el of document.querySelectorAll('[data-reveal]')) {
+          const r = el.getBoundingClientRect();
+          if (r.top < innerHeight && r.bottom > 0) el.setAttribute('data-revealed', 'instant');
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <Starfield />
+    <div class="scanlines pointer-events-none fixed inset-0 z-[200] [view-transition-name:scanlines]" aria-hidden="true"></div>
+    <Nav client:load />
+    <slot />
+    <Footer />
+    <Konami client:idle />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
 </html>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+<style is:global>
+  /* Self-hosted pixel fonts (Latin subset only), from public/fonts. */
+  @font-face {
+    font-family: 'Press Start 2P';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/press-start-2p-latin.woff2') format('woff2');
+  }
+
+  @font-face {
+    font-family: 'VT323';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/vt323-latin.woff2') format('woff2');
+  }
 </style>
