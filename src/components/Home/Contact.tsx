@@ -1,6 +1,6 @@
 import PixelArt from '../common/PixelArt';
 import SectionHead from '../common/SectionHead';
-import { charizard, mail, megaX, star } from '../../data/sprites';
+import { mail, star } from '../../data/sprites';
 import { contacts } from '../../data/portfolio';
 import { reveal } from '../common/reveal';
 
@@ -14,9 +14,8 @@ export default function Contact() {
           <PixelArt sprite={star} scale={4} className="absolute top-7 left-[12%] animate-blink [animation-duration:1.6s]" />
           <PixelArt sprite={star} scale={3} className="absolute top-[60%] right-[10%] animate-blink [animation-delay:.5s] [animation-duration:1.6s]" />
           <PixelArt sprite={star} scale={3} className="absolute bottom-6 left-[22%] animate-blink [animation-delay:1s] [animation-duration:1.6s]" />
-          {/* Partner keeping watch in the corner. */}
-          <PixelArt sprite={charizard} scale={3} className="if-base pixel-aura absolute right-5 bottom-4 [--aura:#ef7d57] max-sm:hidden" />
-          <PixelArt sprite={megaX} scale={3} className="if-mega pixel-aura absolute right-5 bottom-4 animate-aura max-sm:hidden" />
+          {/* Your partner keeping watch in the corner (or its Poké Ball, if it's still inside: see lib/partner-css.ts). */}
+          <span className="partner-sprite absolute right-5 bottom-4 h-[90px] w-[96px] max-sm:hidden" aria-hidden="true" />
 
           <PixelArt sprite={mail} scale={7} className="animate-hover drop-shadow-[5px_5px_0_var(--color-shadow)]" />
           <h3 className="text-[clamp(14px,2.4vw,22px)] leading-[1.6] text-flame [text-shadow:4px_4px_0_var(--color-shadow)]">

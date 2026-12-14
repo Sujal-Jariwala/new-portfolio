@@ -122,8 +122,9 @@
     10%, 30%, 50% { filter: brightness(0) invert(1) drop-shadow(4px 4px 0 #73eff7); }
     70%, 100% { filter: none; }
   }
+  /* Pulses between --aura and --aura-2 (cyan unless set). */
   @keyframes aura {
-    50% { --aura: #73eff7; }
+    50% { --aura: var(--aura-2, #73eff7); }
   }
   @keyframes drop {
     0% { opacity: 0; transform: translateY(-1.1em) scale(0.4) rotate(-14deg); }
@@ -434,11 +435,430 @@
   from { scale: 0 1; }
 }
 
-/* Charizard or Mega Charizard X: which one shows depends on <html data-mega>
-   (see scripts/mega.ts). */
-html:not([data-mega]) .if-mega,
-html[data-mega] .if-base {
-  display: none !important;
+/* ---------- your partner, anywhere ---------- */
+/* The current partner (or its Poké Ball) from <html data-partner data-mega>;
+   the variables come from lib/partner-css.ts. */
+.partner-sprite {
+  display: block;
+  background: var(--partner-sprite) center bottom / contain no-repeat;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--partner-colour) 60%, transparent));
+}
+.partner-name::after {
+  content: var(--partner-name);
+  color: var(--partner-colour);
+}
+.partner-note::after {
+  content: var(--partner-note);
+}
+
+/* It follows you around, bottom right, on wide screens. */
+.partner-follower {
+  display: none;
+}
+@media (min-width: 768px) {
+  html[data-partner] .partner-follower {
+    display: block;
+    position: fixed;
+    right: 22px;
+    bottom: 18px;
+    z-index: 55;
+    width: 64px;
+    height: 60px;
+    transition:
+      translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.35s;
+  }
+  .partner-follower .partner-sprite {
+    width: 100%;
+    height: 100%;
+  }
+  .motion .partner-follower .partner-sprite {
+    animation: follower-bob 1.2s steps(2) infinite;
+  }
+  .partner-follower:hover {
+    translate: 0 -8px;
+  }
+  /* A happy hop whenever your partner changes (scripts/motion.ts). */
+  .motion .partner-follower.hop {
+    animation: follower-hop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* Out of the way of the footer's links. */
+  html.footer-in-view .partner-follower {
+    opacity: 0;
+    translate: 0 28px;
+    pointer-events: none;
+  }
+}
+@keyframes follower-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes follower-hop {
+  40% {
+    translate: 0 -26px;
+    scale: 1.08;
+  }
+}
+
+/* ---------- the partner section ---------- */
+/* The Poké Ball waiting to be opened: still, then a nervous wobble. */
+.ball-idle {
+  transform-origin: 50% 90%;
+  animation: ball-wobble 2.6s ease-in-out infinite;
+}
+@keyframes ball-wobble {
+  0%,
+  56%,
+  100% {
+    rotate: 0deg;
+  }
+  62% {
+    rotate: -12deg;
+  }
+  68% {
+    rotate: 10deg;
+  }
+  74% {
+    rotate: -6deg;
+  }
+  80% {
+    rotate: 3deg;
+  }
+  86% {
+    rotate: 0deg;
+  }
+}
+/* Opening: it shakes, swells with light, then bursts. */
+.ball-opening {
+  transform-origin: 50% 90%;
+  animation: ball-open 0.9s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+@keyframes ball-open {
+  15%,
+  35%,
+  55% {
+    rotate: -10deg;
+  }
+  25%,
+  45%,
+  65% {
+    rotate: 10deg;
+  }
+  78% {
+    rotate: 0deg;
+    scale: 1.14;
+    filter: brightness(1.7);
+  }
+  100% {
+    scale: 0.4;
+    opacity: 0;
+    filter: brightness(3);
+  }
+}
+/* A partner coming out: a white shape that grows, overshoots, then fills in. */
+.materialize {
+  transform-origin: 50% 80%;
+  animation: materialize 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes materialize {
+  0% {
+    opacity: 0;
+    scale: 0.15;
+    filter: brightness(0) invert(1);
+  }
+  35% {
+    opacity: 1;
+    scale: 1.1;
+    filter: brightness(0) invert(1);
+  }
+  62% {
+    scale: 0.97;
+    filter: brightness(0) invert(1);
+  }
+  82%,
+  100% {
+    scale: 1;
+    filter: none;
+  }
+}
+/* Going back: it turns to light and shrinks away. */
+.recalling {
+  transform-origin: 50% 80%;
+  animation: recall 0.5s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+@keyframes recall {
+  35% {
+    scale: 1.05;
+    filter: brightness(0) invert(1);
+  }
+  100% {
+    opacity: 0;
+    scale: 0.05 0.4;
+    translate: 0 30px;
+    filter: brightness(0) invert(1);
+  }
+}
+/* The bag bounces open: squash, stretch, settle. */
+.bag-pop {
+  transform-origin: 50% 100%;
+  animation: bag-pop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes bag-pop {
+  0% {
+    scale: 1 1;
+  }
+  30% {
+    scale: 1.12 0.84;
+  }
+  65% {
+    scale: 0.94 1.1;
+    translate: 0 -10px;
+  }
+  100% {
+    scale: 1 1;
+    translate: 0 0;
+  }
+}
+/* ---------- the Pokédex ---------- */
+/* Two red halves on a hinge: the left holds the lens and the screen with the
+   Pokémon, the right swings open with its entry (components/Home/Partner.tsx). */
+.dex {
+  display: grid;
+  /* One column on phones, held to the screen width so the halves can't spill. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  margin: 4px;
+  background: #6e1822; /* the hinge, showing between the halves */
+  box-shadow:
+    0 -4px 0 0 #3a0c12,
+    0 4px 0 0 #3a0c12,
+    -4px 0 0 0 #3a0c12,
+    4px 0 0 0 #3a0c12,
+    8px 12px 0 0 var(--color-shadow);
+}
+@media (min-width: 1024px) {
+  .dex {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+.dex-half {
+  position: relative;
+  padding: 20px;
+  background: linear-gradient(180deg, #e0444e, #c8303a 40%, #b02834);
+  box-shadow:
+    inset 0 4px 0 0 #f07078,
+    inset 0 -6px 0 0 #8a1c28,
+    inset 4px 0 0 0 #e85a62,
+    inset -4px 0 0 0 #9a2230;
+}
+@media (max-width: 640px) {
+  .dex-half {
+    padding: 14px;
+  }
+}
+.dex-lens {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #e6f7ff 0 14%, #73eff7 15% 30%, #41a6f6 31% 62%, #1f4f9c 63%);
+  box-shadow:
+    0 0 0 4px #f4f4f4,
+    0 0 0 7px #10111d;
+}
+.dex-lens-on {
+  animation: dex-lens 0.5s steps(2) infinite;
+}
+@keyframes dex-lens {
+  50% {
+    filter: brightness(1.5);
+    box-shadow:
+      0 0 0 4px #f4f4f4,
+      0 0 0 7px #10111d,
+      0 0 22px 8px rgb(115 239 247 / 0.7);
+  }
+}
+.dex-led {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  box-shadow:
+    0 0 0 3px #10111d,
+    inset -3px -3px 0 0 rgb(0 0 0 / 0.25);
+}
+/* The white frame round the screen, with its corner cut off. */
+.dex-bezel {
+  padding: 14px 14px 26px;
+  background: #e8e8ee;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 34px 100%, 0 calc(100% - 34px));
+  box-shadow: inset 0 0 0 3px #b8b8c8;
+}
+.dex-screen {
+  box-shadow:
+    inset 0 0 0 3px #10111d,
+    inset 0 0 0 6px #2a3050;
+}
+.dex-info,
+.dex-status {
+  background: #0e1222;
+  box-shadow:
+    inset 0 0 0 3px #10111d,
+    inset 0 0 0 6px #2a3050,
+    0 0 0 4px #e8e8ee;
+}
+.dex-status {
+  background: #10261c;
+  color: #b8f5c8;
+}
+.dex-key {
+  height: 26px;
+  background: #3b7ddd;
+  box-shadow:
+    0 0 0 3px #10111d,
+    inset -3px -4px 0 0 #2c5bb0,
+    inset 3px 3px 0 0 #7ab8f5;
+  transition: background 0.2s;
+}
+.dex-round {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #2f3344;
+  box-shadow:
+    0 0 0 3px #10111d,
+    inset -4px -4px 0 0 #1d2030;
+}
+.dex-pill {
+  width: 46px;
+  height: 12px;
+  box-shadow: 0 0 0 3px #10111d;
+}
+/* A D-pad: one bar across, one bar down. */
+.dex-dpad {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  background:
+    linear-gradient(#2f3344, #2f3344) center / 18px 100% no-repeat,
+    linear-gradient(#2f3344, #2f3344) center / 100% 18px no-repeat;
+  filter: drop-shadow(3px 0 0 #10111d) drop-shadow(-3px 0 0 #10111d) drop-shadow(0 3px 0 #10111d) drop-shadow(0 -3px 0 #10111d);
+}
+/* Opening: the Pokédex grows out of the Poké Ball, then its right half swings
+   open. Closing (on Return): the right half folds shut first, then the whole
+   Pokédex shrinks away. Partner.tsx waits CLOSE_MS for this. */
+.dex-open {
+  transform-origin: 50% 30%;
+  animation: dex-grow 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@keyframes dex-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.55) translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dex-closing {
+  animation: dex-shrink 0.42s cubic-bezier(0.55, 0, 0.75, 0.2) 0.4s both;
+}
+.dex-closing .dex-unfold {
+  animation: dex-refold 0.42s cubic-bezier(0.5, 0, 0.75, 0.2) both;
+}
+@keyframes dex-shrink {
+  to {
+    opacity: 0;
+    transform: scale(0.55) translateY(24px);
+  }
+}
+@keyframes dex-refold {
+  to {
+    opacity: 0.3;
+    transform: perspective(1400px) rotateY(-100deg);
+  }
+}
+@media (max-width: 1023px) {
+  .dex-closing .dex-unfold {
+    animation-name: dex-refold-up;
+  }
+}
+@keyframes dex-refold-up {
+  to {
+    opacity: 0.3;
+    transform: perspective(1400px) rotateX(90deg);
+  }
+}
+/* The right half swings open on its hinge (or folds down, when stacked). */
+.dex-unfold {
+  transform-origin: left center;
+  animation: dex-unfold 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.35s both;
+}
+@keyframes dex-unfold {
+  from {
+    opacity: 0.4;
+    transform: perspective(1400px) rotateY(-100deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 1023px) {
+  .dex-unfold {
+    transform-origin: center top;
+    animation-name: dex-fold-down;
+  }
+}
+@keyframes dex-fold-down {
+  from {
+    opacity: 0.4;
+    transform: perspective(1400px) rotateX(90deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The white flash as the Poké Ball pops open. */
+.ball-flash {
+  animation: ball-flash 0.95s steps(1) forwards;
+}
+@keyframes ball-flash {
+  0%,
+  76% {
+    opacity: 0;
+  }
+  80% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The column of light a partner travels in. */
+.partner-beam {
+  animation: partner-beam 0.75s ease-out forwards;
+}
+@keyframes partner-beam {
+  0% {
+    opacity: 0;
+    scale: 0.15 1;
+  }
+  30% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.1 1;
+  }
 }
 
 /* Mega Charizard X gliding across the hero sky, trailing blue flames. One

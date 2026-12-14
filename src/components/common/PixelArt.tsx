@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { spriteRects, type Sprite } from '../../data/sprites';
 
 interface Props {
@@ -5,13 +6,15 @@ interface Props {
   scale?: number;
   label?: string;
   className?: string;
+  style?: CSSProperties;
 }
 
-export default function PixelArt({ sprite, scale = 4, label, className }: Props) {
+export default function PixelArt({ sprite, scale = 4, label, className, style }: Props) {
   const { width, height, rects } = spriteRects(sprite);
   return (
     <svg
       className={['pixel-art', className].filter(Boolean).join(' ')}
+      style={style}
       viewBox={`0 0 ${width} ${height}`}
       width={width * scale}
       height={height * scale}

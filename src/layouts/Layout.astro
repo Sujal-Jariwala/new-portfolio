@@ -15,6 +15,7 @@ const {
   description = 'Sujal Jariwala, software engineer working with React, TypeScript, Astro, Go, PostgreSQL, Rust and Cloudflare.',
 } = Astro.props;
 import logo from '../assets/logo.svg';
+import { partnerCss } from '../lib/partner-css';
 ---
 
 <!doctype html>
@@ -30,14 +31,16 @@ import logo from '../assets/logo.svg';
     <link rel="preload" href="/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
+    <style is:global set:html={partnerCss()}></style>
     <script is:inline>
       // Runs before the first paint. Opt in to the scroll reveals in global.css
       // only when the visitor hasn't asked for reduced motion.
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
-      // Your partner stays Mega Evolved between visits (see scripts/mega.ts).
+      // Every visit starts with the Poké Ball closed, so nothing about your
+      // partner is kept. Clear what older versions of the site saved.
       try {
-        if (localStorage.getItem('mega-x') === '1') document.documentElement.setAttribute('data-mega', '');
-      } catch {}
+        ['mega-x', 'partner', 'partners-seen'].forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) {}
       // Arriving through a page transition: show what's already on screen at
       // once, so shared elements (a post's illustration) morph into view.
       addEventListener('pagereveal', (e) => {
@@ -56,6 +59,10 @@ import logo from '../assets/logo.svg';
     <slot />
     <Footer />
     <Konami client:idle />
+    <!-- Your partner tags along in the corner of every page, once it's out of its Poké Ball. -->
+    <a href="/#partner" class="partner-follower" aria-label="My partner" title="My partner">
+      <span class="partner-sprite"></span>
+    </a>
     <script>
       import '../scripts/motion';
     </script>

@@ -42,6 +42,19 @@ function setupReveal() {
     { threshold: 0.1, rootMargin: '0px 0px -5% 0px' },
   );
   pending.forEach((el) => observer.observe(el));
+
+  // Islands can put reveal elements back later (the Poké Ball shelf after
+  // "Return", the bag after "Close"): watch those too, or they'd stay hidden.
+  new MutationObserver((records) => {
+    for (const r of records) {
+      for (const node of r.addedNodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        const found = node.matches('[data-reveal]:not([data-revealed])') ? [node] : [];
+        found.push(...node.querySelectorAll<HTMLElement>('[data-reveal]:not([data-revealed])'));
+        found.forEach((el) => observer.observe(el));
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 }
 
 /* ---------- tilt cards and magnetic buttons ---------- */
@@ -133,10 +146,31 @@ function greet() {
   console.log('%c✦ A wild developer appeared! ✦', title);
   console.log(
     '%cPeeking under the hood? This site is Astro + React islands, and the motion is mostly plain CSS.\n' +
-      'Mega Charizard X is my favourite Pokémon. Try ↑↑↓↓←→←→BA.\n' +
+      'Mega Charizard X is my favourite Pokémon. Try ↑↑↓↓←→←→BA, or open the Poké Ball on the home page.\n' +
       'Say hi: thisisjariwalasujal@gmail.com',
     body,
   );
+}
+
+/* ---------- your partner, following along ---------- */
+
+// The partner in the bottom-right corner (Layout.astro) hops when it changes,
+// and steps aside when the footer's links scroll into view.
+function setupFollower() {
+  const follower = document.querySelector<HTMLElement>('.partner-follower');
+  if (!follower) return;
+  addEventListener('partner-change', () => {
+    follower.classList.remove('hop');
+    void follower.offsetWidth; // restart the animation
+    follower.classList.add('hop');
+  });
+  follower.addEventListener('animationend', (e) => {
+    if (e.animationName === 'follower-hop') follower.classList.remove('hop');
+  });
+  const footer = document.querySelector('body > footer, footer');
+  if (footer) {
+    new IntersectionObserver(([entry]) => document.documentElement.classList.toggle('footer-in-view', entry.isIntersecting)).observe(footer);
+  }
 }
 
 /* ---------- pause what can't be seen ---------- */
@@ -175,7 +209,9 @@ function setupOffscreenPause() {
 
 /* ---------- blue embers ---------- */
 
-type Ember = { x: number; y: number; vx: number; vy: number; life: number; decay: number; size: number };
+/** Colours an ember cools through, hottest first. */
+type Ramp = [string, string, string, string];
+type Ember = { x: number; y: number; vx: number; vy: number; life: number; decay: number; size: number; ramp?: Ramp };
 
 const P = 3; // one canvas pixel = 3 CSS pixels, like the starfield
 
@@ -199,8 +235,10 @@ function setupEmbers() {
   resize();
   addEventListener('resize', resize);
 
-  // Hot white core, cooling through cyan and blue, like Mega Charizard X's flames.
-  const colour = (life: number) => (life > 0.8 ? '#f4f4f4' : life > 0.55 ? '#73eff7' : life > 0.3 ? '#41a6f6' : '#3b5dc9');
+  // By default a hot white core, cooling through cyan and blue: blue flames.
+  // A burst can bring its own ramp (a partner's colours, say).
+  const BLUE: Ramp = ['#f4f4f4', '#73eff7', '#41a6f6', '#3b5dc9'];
+  const colour = (life: number, [a, b, c, d]: Ramp = BLUE) => (life > 0.8 ? a : life > 0.55 ? b : life > 0.3 ? c : d);
 
   const tick = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -211,7 +249,7 @@ function setupEmbers() {
       p.vx *= 0.94;
       p.vy = p.vy * 0.94 - 0.025; // flames rise
       ctx.globalAlpha = Math.min(1, p.life * 1.6);
-      ctx.fillStyle = colour(p.life);
+      ctx.fillStyle = colour(p.life, p.ramp);
       ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
     ctx.globalAlpha = 1;
@@ -221,7 +259,7 @@ function setupEmbers() {
     if (!raf) raf = requestAnimationFrame(tick);
   };
 
-  const burst = (cx: number, cy: number, count: number, power = 1) => {
+  const burst = (cx: number, cy: number, count: number, power = 1, ramp?: Ramp) => {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
       const speed = (0.5 + Math.random() * 1.3) * power;
@@ -233,6 +271,7 @@ function setupEmbers() {
         life: 1,
         decay: 0.018 + Math.random() * 0.02,
         size: Math.random() < 0.3 ? 2 : 1,
+        ramp,
       });
     }
     start();
@@ -265,12 +304,13 @@ function setupEmbers() {
 
   addEventListener('pointerdown', (e) => burst(e.clientX, e.clientY, 12), { passive: true });
   addEventListener('ember-burst', (e) => {
-    const { x, y, count = 40, power = 2 } = (e as CustomEvent).detail ?? {};
-    if (typeof x === 'number' && typeof y === 'number') burst(x, y, count, power);
+    const { x, y, count = 40, power = 2, ramp } = (e as CustomEvent).detail ?? {};
+    if (typeof x === 'number' && typeof y === 'number') burst(x, y, count, power, Array.isArray(ramp) && ramp.length === 4 ? (ramp as Ramp) : undefined);
   });
 }
 
 greet();
+setupFollower();
 setupReveal();
 setupOffscreenPause();
 setupPointerEffects();
