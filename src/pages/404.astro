@@ -1,46 +1,530 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PixelArt from '../components/common/PixelArt';
-import { megaX } from '../data/sprites';
+import { avatar, star } from '../data/sprites';
+import { profile } from '../data/portfolio';
 
-// Blue flames rising up the sides of the box. Fixed positions, so every build is the same.
-const flames = Array.from({ length: 10 }, (_, i) => ({
-  left: i % 2 ? 84 + ((i * 7) % 12) : 4 + ((i * 7) % 12),
-  delay: (i * 0.47) % 3,
-  time: 2.4 + ((i * 0.6) % 1.6),
-}));
+/*
+ * The 404 page: a wild battle. The screen wipes open, a glitching "404"
+ * slides in on the far platform, you slide in on the near one, and the
+ * message box types out what happened. The battle menu gets you out.
+ * Everything moves in CSS (the <style> below); the only script fills in the
+ * missing path and makes RUN go back.
+ */
+
+// "404" in a 5×7 pixel font, one string per row, digits a column apart.
+const FONT: Record<string, string[]> = {
+  '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+  '0': ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+};
+const digits = '404'.split('');
+const cells: [number, number][] = [];
+digits.forEach((d, i) => {
+  FONT[d].forEach((row, y) => {
+    [...row].forEach((c, x) => {
+      if (c === '#') cells.push([i * 6 + x, y]);
+    });
+  });
+});
+// One path for all the pixels: a small SVG however it's drawn.
+const pixels = cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
+const W = digits.length * 6 - 1;
+
+const menu = [
+  { label: 'Home', href: '/', note: 'Back to the start' },
+  { label: 'Quests', href: '/quests', note: 'Everything I have built' },
+  { label: 'Writing', href: '/writings', note: 'Notes from the build log' },
+  { label: 'Run', href: '/', note: 'Back where you came from', id: 'nf-run' },
+];
 ---
 
-<Layout title="404 · Sujal Jariwala" description="This page doesn't exist. Mega Charizard X may have burned it.">
-  <main class="container-px grid min-h-svh place-items-center pt-[120px] pb-10">
-    <div
-      data-reveal="pop"
-      class="pixel-box relative flex w-full max-w-[640px] flex-col items-center gap-6 overflow-hidden bg-panel/95 px-6 pt-12 pb-10 text-center [--bc:var(--color-flame)]"
-    >
-      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-        {
-          flames.map((f) => (
-            <span
-              class="absolute bottom-8 size-2 animate-rise bg-flame opacity-0 shadow-[0_8px_0_0_var(--color-azure),0_16px_0_0_var(--color-cobalt)]"
-              style={`left: ${f.left}%; animation-delay: ${f.delay}s; animation-duration: ${f.time}s`}
-            />
-          ))
-        }
+<Layout title="404 · Sujal Jariwala" description="This page doesn't exist. A wild 404 appeared instead.">
+  <main class="container-px grid min-h-svh place-items-center pt-[110px] pb-12">
+    <div class="w-full max-w-[880px]">
+      <!-- The battle -->
+      <div class="nf-arena pixel-box [--bc:var(--color-ink)]">
+        <div class="nf-sky" aria-hidden="true"></div>
+        <PixelArt sprite={star} scale={2} className="nf-twinkle top-[10%] left-[52%]" />
+        <PixelArt sprite={star} scale={3} className="nf-twinkle top-[46%] left-[8%] [animation-delay:.8s]" />
+        <PixelArt sprite={star} scale={2} className="nf-twinkle top-[38%] right-[44%] [animation-delay:1.4s]" />
+
+        <!-- The wild 404's info, top left -->
+        <div class="nf-card nf-card-foe">
+          <p class="nf-card-name">
+            <span>Lost page</span>
+            <span class="text-dim">Lv.404</span>
+          </p>
+          <p class="nf-hp">
+            <span class="nf-hp-label">HP</span>
+            <span class="nf-hp-track"><span class="nf-hp-fill nf-hp-low"></span></span>
+          </p>
+        </div>
+
+        <!-- The wild 404, on the far platform -->
+        <div class="nf-foe" role="img" aria-label="A glitching pixel 404">
+          <span class="nf-platform" aria-hidden="true"></span>
+          <span class="nf-glitch" aria-hidden="true">
+            <svg class="nf-digits nf-digits-a" viewBox={`0 0 ${W} 7`} shape-rendering="crispEdges"><path d={pixels} /></svg>
+            <svg class="nf-digits nf-digits-b" viewBox={`0 0 ${W} 7`} shape-rendering="crispEdges"><path d={pixels} /></svg>
+            <svg class="nf-digits nf-digits-main" viewBox={`0 0 ${W} 7`} shape-rendering="crispEdges"><path d={pixels} /></svg>
+          </span>
+        </div>
+
+        <!-- You, on the near platform -->
+        <div class="nf-you" aria-hidden="true">
+          <span class="nf-platform"></span>
+          <span class="nf-you-sprite">
+            <PixelArt sprite={avatar} scale={9} className="h-auto w-full" />
+          </span>
+        </div>
+
+        <!-- Your info, bottom right -->
+        <div class="nf-card nf-card-you">
+          <p class="nf-card-name">
+            <span>{profile.first}</span>
+            <span class="text-dim">Lv.99</span>
+          </p>
+          <p class="nf-hp">
+            <span class="nf-hp-label">HP</span>
+            <span class="nf-hp-track"><span class="nf-hp-fill"></span></span>
+          </p>
+          <p class="nf-hp-num">99 / 99</p>
+          <span class="nf-xp" aria-hidden="true"><span class="block h-full w-0 animate-xp bg-azure"></span></span>
+        </div>
+
+        <!-- The battle transition: two bars that part, and a flash -->
+        <span class="nf-wipe nf-wipe-top" aria-hidden="true"></span>
+        <span class="nf-wipe nf-wipe-bottom" aria-hidden="true"></span>
+        <span class="nf-flash" aria-hidden="true"></span>
       </div>
 
-      <div class="relative z-[1] flex flex-col items-center gap-6">
-        <p class="font-display text-[10px] text-lime uppercase"><span class="animate-blink">■</span> Error 404</p>
-        <span class="animate-hover">
-          <PixelArt sprite={megaX} scale={7} label="Mega Charizard X, pixel art" className="pixel-aura h-auto w-[min(224px,56vw)] animate-aura" />
-        </span>
-        <h1 class="text-[clamp(16px,3vw,26px)] leading-[1.6] text-flame [text-shadow:3px_3px_0_var(--color-cobalt),6px_6px_0_var(--color-shadow)]">
-          Page not found
-        </h1>
-        <p class="max-w-[38ch] text-2xl text-muted">
-          Mega Charizard X used <span class="text-flame">Flare Blitz</span>. It's super effective: this page is gone.
-        </p>
-        <a href="/" class="btn btn-primary"><span class="arrow">▶</span> Fly back home</a>
+      <!-- The message box and the battle menu -->
+      <div class="nf-console">
+        <div class="nf-msg pixel-box bg-panel/95 [--bc:var(--color-ink)]">
+          <h1 class="sr-only">Page not found (404)</h1>
+          <p class="nf-type" aria-hidden="true">A wild <span class="text-flame">404</span> appeared!</p>
+          <p class="nf-line2">
+            <span class="sr-only">Error 404.</span>
+            Nothing lives at <code id="nf-path" class="text-gold">this address</code>. What will you do?
+          </p>
+          <span class="absolute right-4 bottom-2 animate-blink text-base text-flame" aria-hidden="true">▼</span>
+        </div>
+
+        <nav class="nf-menu pixel-box bg-panel/95 [--bc:var(--color-ink)]" aria-label="Where to go">
+          <ul>
+            {
+              menu.map((m, i) => (
+                <li style={`--i: ${i}`}>
+                  <a href={m.href} id={m.id} title={m.note} class="group">
+                    <span class="nf-cursor" aria-hidden="true">▶</span>
+                    {m.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
       </div>
     </div>
   </main>
+
+  <script is:inline>
+    // Show the address that wasn't found, and let RUN go back if you came
+    // from this site (from anywhere else, it goes home).
+    (function () {
+      var path = document.getElementById('nf-path');
+      if (path) path.textContent = decodeURI(location.pathname);
+      var run = document.getElementById('nf-run');
+      var fromHere = document.referrer && new URL(document.referrer).origin === location.origin;
+      if (run && fromHere && history.length > 1) {
+        run.addEventListener('click', function (e) {
+          e.preventDefault();
+          history.back();
+        });
+      }
+    })();
+  </script>
 </Layout>
+
+<style>
+  /* ---------- the arena ---------- */
+  .nf-arena {
+    position: relative;
+    isolation: isolate;
+    height: clamp(300px, 46vw, 420px);
+    overflow: hidden;
+  }
+  /* Night: a deep field under the stars. Day: a bright sky over grass. */
+  .nf-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      repeating-linear-gradient(0deg, light-dark(rgb(29 33 64 / 0.04), rgb(115 239 247 / 0.05)) 0 2px, transparent 2px 4px),
+      radial-gradient(ellipse 50% 40% at 72% 42%, light-dark(rgb(255 236 170 / 0.8), rgb(115 239 247 / 0.14)), transparent 70%),
+      linear-gradient(180deg, light-dark(#a9dcf5, #10142b) 0%, light-dark(#d9f0fa, #1b2147) 55%, light-dark(#cfeab4, #1f2547) 55%, light-dark(#b6dc96, #161b38) 100%);
+  }
+  /* PixelArt is a component, out of reach of scoped styles: hence :global. */
+  :global(.nf-twinkle) {
+    position: absolute;
+    z-index: 0;
+    animation: blink 1.6s steps(1) infinite;
+    opacity: calc(1 - var(--day) * 0.6);
+  }
+
+  /* A platform: a stepped pixel ellipse of grass, with a rim. */
+  .nf-platform {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    width: 100%;
+    height: 22%;
+    background:
+      linear-gradient(180deg, light-dark(#6cc070, #3b5dc9) 0 18%, light-dark(#4a9a55, #29366f) 18% 100%);
+    clip-path: polygon(
+      12% 0, 88% 0, 88% 12%, 96% 12%, 96% 30%, 100% 30%, 100% 70%, 96% 70%, 96% 88%, 88% 88%, 88% 100%,
+      12% 100%, 12% 88%, 4% 88%, 4% 70%, 0 70%, 0 30%, 4% 30%, 4% 12%, 12% 12%
+    );
+  }
+
+  /* ---------- the wild 404 ---------- */
+  .nf-foe {
+    position: absolute;
+    top: 13%;
+    right: 6%;
+    width: min(330px, 42%);
+    aspect-ratio: 330 / 190;
+    animation: nf-in-left 0.9s steps(9) 0.75s both;
+  }
+  .nf-glitch {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 13%;
+    display: grid;
+    animation: nf-hop 1.6s steps(2) 1.8s infinite;
+  }
+  .nf-digits {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  /* Night: flame cyan with a deep blue drop and a glow. Day: yellow in a navy
+     pixel outline, like the hero name. The outline is transparent at night. */
+  .nf-digits-main {
+    --o: light-dark(#2a4ba0, transparent);
+    fill: light-dark(#ffcb05, #73eff7);
+    filter:
+      drop-shadow(3px 0 0 var(--o)) drop-shadow(-3px 0 0 var(--o))
+      drop-shadow(0 3px 0 var(--o)) drop-shadow(0 -3px 0 var(--o))
+      drop-shadow(6px 6px 0 light-dark(#1d2a6b, #29366f))
+      drop-shadow(0 0 12px light-dark(rgb(255 203 5 / 0.35), rgb(115 239 247 / 0.45)));
+    animation: nf-slice 3.2s steps(1) 2s infinite;
+  }
+  /* Two coloured copies that jump out of line now and then: the glitch. */
+  .nf-digits-a,
+  .nf-digits-b {
+    opacity: 0;
+  }
+  .nf-digits-a {
+    fill: #ef7d57;
+    animation: nf-split-a 3.2s steps(1) 2s infinite;
+  }
+  .nf-digits-b {
+    fill: #41a6f6;
+    animation: nf-split-b 3.2s steps(1) 2s infinite;
+  }
+  @keyframes nf-split-a {
+    0%, 70%, 100% { opacity: 0; translate: 0 0; }
+    72% { opacity: 0.85; translate: -8px 2px; }
+    76% { opacity: 0.85; translate: 6px -3px; }
+    80% { opacity: 0; }
+    90% { opacity: 0.7; translate: -4px 0; }
+    92% { opacity: 0; }
+  }
+  @keyframes nf-split-b {
+    0%, 70%, 100% { opacity: 0; translate: 0 0; }
+    72% { opacity: 0.85; translate: 8px -2px; }
+    76% { opacity: 0.85; translate: -6px 3px; }
+    80% { opacity: 0; }
+    90% { opacity: 0.7; translate: 4px 0; }
+    92% { opacity: 0; }
+  }
+  @keyframes nf-slice {
+    0%, 70%, 100% { clip-path: none; translate: 0 0; }
+    72% { clip-path: inset(10% 0 55% 0); translate: 10px 0; }
+    74% { clip-path: inset(48% 0 18% 0); translate: -12px 0; }
+    76% { clip-path: inset(0 0 70% 0); translate: 6px 0; }
+    78% { clip-path: none; translate: 0 0; }
+    90% { clip-path: inset(62% 0 0 0); translate: -6px 0; }
+    92% { clip-path: none; translate: 0 0; }
+  }
+  @keyframes nf-hop {
+    50% { transform: translateY(-5px); }
+  }
+
+  /* ---------- you ---------- */
+  .nf-you {
+    position: absolute;
+    left: 5%;
+    bottom: -2%;
+    width: min(260px, 36%);
+    aspect-ratio: 260 / 200;
+    animation: nf-in-right 0.9s steps(9) 0.75s both;
+  }
+  .nf-you-sprite {
+    position: absolute;
+    left: 50%;
+    bottom: 14%;
+    width: 58%;
+    translate: -50% 0;
+    filter: drop-shadow(5px 5px 0 rgb(0 0 0 / 0.28));
+    animation: bob 1.2s steps(2) 1.8s infinite;
+  }
+
+  @keyframes nf-in-left {
+    from { transform: translateX(-160%); }
+  }
+  @keyframes nf-in-right {
+    from { transform: translateX(260%); }
+  }
+
+  /* ---------- the info cards ---------- */
+  .nf-card {
+    position: absolute;
+    width: min(300px, 46%);
+    padding: 12px 14px 12px;
+    background: var(--color-panel);
+    box-shadow:
+      0 -4px 0 0 var(--color-ink), 0 4px 0 0 var(--color-ink), -4px 0 0 0 var(--color-ink), 4px 0 0 0 var(--color-ink),
+      6px 8px 0 0 var(--color-shadow);
+  }
+  .nf-card-foe {
+    top: 9%;
+    left: 5%;
+    animation: nf-card-left 0.5s steps(5) 1.6s both;
+  }
+  .nf-card-you {
+    right: 5%;
+    bottom: 9%;
+    animation: nf-card-right 0.5s steps(5) 1.75s both;
+  }
+  @keyframes nf-card-left {
+    from { transform: translateX(-140%); }
+  }
+  @keyframes nf-card-right {
+    from { transform: translateX(140%); }
+  }
+  .nf-card-name {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(8px, 1.3vw, 11px);
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .nf-hp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nf-hp-label {
+    padding: 3px 5px 2px;
+    font-family: var(--font-display);
+    font-size: 7px;
+    line-height: 1;
+    color: var(--color-gold);
+    background: var(--color-shadow);
+  }
+  .nf-hp-track {
+    flex: 1;
+    height: 12px;
+    padding: 2px;
+    background: var(--color-shadow);
+    box-shadow: 0 0 0 2px var(--color-line);
+  }
+  .nf-hp-fill {
+    display: block;
+    height: 100%;
+    background: light-dark(#2e9a52, #38b764);
+    box-shadow: inset 0 3px 0 0 rgb(255 255 255 / 0.3);
+    animation: nf-hp-fill 0.8s steps(8) 2s both;
+  }
+  @keyframes nf-hp-fill {
+    from { width: 0; }
+  }
+  /* The lost page is barely hanging on. */
+  .nf-hp-low {
+    width: 6%;
+    background: #b13e53;
+    animation: nf-hp-drain 1.4s steps(10) 2s both, blink 0.8s steps(1) 3.4s infinite;
+  }
+  @keyframes nf-hp-drain {
+    from { width: 100%; background: light-dark(#2e9a52, #38b764); }
+    60% { background: light-dark(#a85d08, #ffcd75); }
+  }
+  .nf-hp-num {
+    margin-top: 6px;
+    text-align: right;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--color-muted);
+  }
+  .nf-xp {
+    display: block;
+    height: 4px;
+    margin-top: 6px;
+    background: var(--color-shadow);
+  }
+
+  /* ---------- the battle transition ---------- */
+  .nf-wipe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    height: 50.5%;
+    background: repeating-linear-gradient(0deg, light-dark(#1d2140, #0a0b14) 0 6px, light-dark(#29366f, #1a1c2c) 6px 8px);
+  }
+  .nf-wipe-top {
+    top: 0;
+    animation: nf-wipe-top 0.55s steps(7) 0.2s both;
+  }
+  .nf-wipe-bottom {
+    bottom: 0;
+    animation: nf-wipe-bottom 0.55s steps(7) 0.2s both;
+  }
+  @keyframes nf-wipe-top {
+    to { transform: translateY(-101%); }
+  }
+  @keyframes nf-wipe-bottom {
+    to { transform: translateY(101%); }
+  }
+  .nf-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    animation: nf-flash 0.6s steps(1) 0.05s both;
+  }
+  @keyframes nf-flash {
+    0%, 40% { opacity: 0.9; }
+    20%, 60%, 100% { opacity: 0; }
+  }
+
+  /* ---------- the message box and menu ---------- */
+  .nf-console {
+    display: grid;
+    gap: 22px;
+    margin-top: 26px;
+  }
+  @media (min-width: 768px) {
+    .nf-console {
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+  }
+  .nf-msg {
+    min-height: 116px;
+    padding: 18px 40px 20px 22px;
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  /* The first line types itself out (VT323 is monospaced, so ch is a letter). */
+  .nf-type {
+    width: 20ch;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    animation: nf-type 0.9s steps(20) 2s both;
+  }
+  @keyframes nf-type {
+    from { width: 0; }
+  }
+  .nf-line2 {
+    margin-top: 6px;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+    animation: enter-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) 3s both;
+  }
+  .nf-line2 code {
+    font-family: inherit;
+  }
+
+  .nf-menu ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+    padding: 14px 16px;
+  }
+  .nf-menu li {
+    animation: enter-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(3.1s + var(--i) * 80ms);
+  }
+  .nf-menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 6px;
+    font-family: var(--font-display);
+    font-size: 11px;
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-muted);
+    outline: none;
+  }
+  .nf-menu a:hover,
+  .nf-menu a:focus-visible {
+    color: var(--color-ink);
+    background: var(--color-panel-2);
+  }
+  .nf-cursor {
+    color: var(--color-flame);
+    visibility: hidden;
+    animation: nudge 0.6s steps(2) infinite;
+  }
+  .nf-menu a:hover .nf-cursor,
+  .nf-menu a:focus-visible .nf-cursor,
+  .nf-menu li:first-child a .nf-cursor {
+    visibility: visible;
+  }
+  /* The cursor sits on HOME until you point at something else. */
+  .nf-menu ul:has(a:hover, a:focus-visible) li:first-child a:not(:hover, :focus-visible) .nf-cursor {
+    visibility: hidden;
+  }
+
+  @media (max-width: 640px) {
+    .nf-card {
+      padding: 9px 10px;
+    }
+    .nf-card-foe {
+      top: 6%;
+      left: 4%;
+    }
+    .nf-card-you {
+      right: 4%;
+      bottom: 6%;
+    }
+    .nf-hp-num {
+      font-size: 17px;
+    }
+    .nf-foe {
+      top: 24%;
+      width: 50%;
+    }
+    .nf-you {
+      width: 44%;
+    }
+    .nf-msg {
+      font-size: 21px;
+      padding: 16px 32px 18px 16px;
+    }
+  }
+</style>

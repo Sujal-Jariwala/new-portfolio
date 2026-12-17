@@ -8,9 +8,16 @@ import Moves from '../components/Home/Moves';
 import Quests from '../components/Home/Quests';
 import Writings from '../components/Home/Writings';
 import Contact from '../components/Home/Contact';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { resume } from '../data/portfolio';
 import { getWritings, toSummary } from '../lib/writings';
 
 const latest = await Promise.all((await getWritings()).slice(0, 2).map(toSummary));
+
+// The resume's size, read from the PDF in public/ at build time so it's never stale.
+const resumeBytes = statSync(join(process.cwd(), 'public', resume.href)).size;
+const resumeSize = `${Math.round(resumeBytes / 1024)} KB`;
 ---
 
 <!--
@@ -30,7 +37,7 @@ const latest = await Promise.all((await getWritings()).slice(0, 2).map(toSummary
          mid-scroll when the section appears, which could stutter. -->
     <Partner client:idle />
     <Inventory client:idle />
-    <Moves client:idle />
+    <Moves client:idle resumeSize={resumeSize} />
     <Quests client:idle />
     <Writings posts={latest} />
     <Contact />

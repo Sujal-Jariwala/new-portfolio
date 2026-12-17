@@ -474,3 +474,17 @@ export const contacts: { label: string; href: string; icon?: SimpleIcon; glyph?:
   { label: 'YouTube', href: 'https://www.youtube.com/@thebitpenguin', icon: siYoutube },
   { label: 'Medium', href: 'https://medium.com/@jariwalasujal668', icon: siMedium },
 ];
+
+/* ---------- resume ---------- */
+// The Trainer file section (components/Home/Resume.tsx). The PDF lives in
+// public/; its size is read from the file at build time (pages/index.astro),
+// the rest is written here: update it when the PDF changes.
+export const resume = {
+  href: '/Jariwala_Sujal_Resume.pdf',
+  /** The name the browser saves it under. */
+  fileName: 'Jariwala_Sujal_Resume.pdf',
+  pages: 2,
+  format: 'A4 · PDF',
+  updated: 'Dec 2026',
+  contents: ['Summary', 'Projects', 'Skills', 'Certificates', 'Education'],
+};

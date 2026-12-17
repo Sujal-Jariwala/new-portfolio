@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 // Imported (not in public/) so Astro fingerprints it and it can be cached forever.
 import logo from "../../assets/logo.svg";
 import logoDay from "../../assets/logo-day.svg";
+import { resume } from "../../data/portfolio";
 
+// No "Start": the logo takes you back to the top. The hero is still watched
+// (below), so while you're there nothing is highlighted and the area name
+// reads "Start".
 const links = [
-  { id: "start", label: "Start" },
   { id: "partner", label: "Partner" },
   { id: "inventory", label: "Inventory" },
   { id: "moves", label: "Moves" },
@@ -55,6 +58,14 @@ function MenuIcon({ open }: { open: boolean }) {
 /** 7×7 pixel icons for the day/night switch. */
 const SUN = ['...#...', '.#...#.', '..###..', '#.###.#', '..###..', '.#...#.', '...#...'];
 const MOON = ['..####.', '.###...', '###....', '###....', '###....', '.###...', '..####.'];
+/** An arrow dropping into a tray, for the resume download. */
+const DOWNLOAD = ['...#...', '...#...', '.#.#.#.', '..###..', '...#...', '#.....#', '#######'];
+
+/** The resume download also sets off a burst of embers (scripts/motion.ts). */
+function burst(e: MouseEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  dispatchEvent(new CustomEvent("ember-burst", { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2, count: 28, power: 1.4 } }));
+}
 
 function PixelIcon({ rows, className }: { rows: string[]; className?: string }) {
   return (
@@ -127,8 +138,8 @@ export default function Nav() {
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    for (const l of links) {
-      const el = document.getElementById(l.id);
+    for (const id of ["start", ...links.map((l) => l.id)]) {
+      const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
@@ -180,7 +191,7 @@ export default function Nav() {
                 className="mt-1.5 animate-swap font-display text-[8px] uppercase text-dim lg:hidden"
               >
                 <span className="text-flame">▸</span>{" "}
-                {links[Math.max(activeIndex, 0)].label}
+                {activeIndex < 0 ? "Start" : links[activeIndex].label}
               </span>
             </span>
           </a>
@@ -229,6 +240,19 @@ export default function Nav() {
           </nav>
 
           <div className="flex items-center gap-4">
+          {/* Wide screens: the resume, one click to download. Just the icon
+              until there's room for its label too. */}
+          <a
+            href={resume.href}
+            download={resume.fileName}
+            onClick={burst}
+            aria-label="Download resume (PDF)"
+            title="Download resume (PDF)"
+            className="group pixel-tile flex h-8 items-center gap-2.5 bg-gold px-[11px] font-display text-[9px] text-bg uppercase no-underline transition-[translate,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[color:light-dark(#8f4e06,#ffe0a3)] focus-visible:-translate-y-0.5 max-lg:hidden"
+          >
+            <PixelIcon rows={DOWNLOAD} className="shrink-0 group-hover:animate-nudge-down" />
+            <span className="max-xl:hidden">Resume</span>
+          </a>
           <ThemeToggle />
 
           {/* Small screens: a pause menu. */}
@@ -256,7 +280,7 @@ export default function Nav() {
                   <span className="text-flame">■</span> Menu
                 </span>
                 <span>
-                  {String(Math.max(activeIndex, 0) + 1).padStart(2, "0")}/
+                  {String(activeIndex + 1).padStart(2, "0")}/
                   {String(links.length).padStart(2, "0")}
                 </span>
               </p>
@@ -293,6 +317,21 @@ export default function Nav() {
                   );
                 })}
               </ul>
+              {/* The resume: downloads, rather than jumping to a section. */}
+              <a
+                href={resume.href}
+                download={resume.fileName}
+                onClick={(e) => {
+                  burst(e);
+                  setOpen(false);
+                }}
+                className="animate-menu-item flex items-center gap-3 border-t-4 border-shadow bg-gold px-4 py-3.5 font-display text-[11px] text-bg uppercase no-underline outline-none focus-visible:bg-[color:light-dark(#8f4e06,#ffe0a3)]"
+                style={{ animationDelay: `${120 + links.length * 45}ms` }}
+              >
+                <PixelIcon rows={DOWNLOAD} />
+                <span className="flex-1">Resume</span>
+                <span aria-hidden="true" className="text-[8px] opacity-70">PDF</span>
+              </a>
             </nav>
           )}
         </div>

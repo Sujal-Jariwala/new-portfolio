@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import PixelArt from "../common/PixelArt";
 import BrandIcon from "../common/BrandIcon";
 import { avatar, heart, megaX } from "../../data/sprites";
-import { contacts, profile } from "../../data/portfolio";
+import { contacts, profile, resume } from "../../data/portfolio";
 
 // Blue embers drifting up from the ground. Positions come from the index so the
 // server and the client agree.
@@ -134,6 +134,9 @@ export default function Hero({ children }: { children?: ReactNode }) {
             </a>
             <a className="btn" href="#partner">
               Meet my partner
+            </a>
+            <a className="btn" href={resume.href} download={resume.fileName}>
+              <span aria-hidden="true">▼</span> Resume
             </a>
           </div>
 
