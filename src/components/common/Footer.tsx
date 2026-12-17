@@ -12,8 +12,9 @@ export default function Footer() {
       <p className="tracking-[0.15em] opacity-50" title="try it">
         ↑↑↓↓←→←→BA
       </p>
-      {/* Mega Charizard X gives you a lift back to the top. */}
-      <a href="/#start" className="group flex items-center gap-3 font-display text-[9px] text-muted uppercase no-underline hover:text-flame">
+      {/* Mega Charizard X gives you a lift back to the top of whatever page you're on.
+          "#top" needs no matching id: browsers scroll to the top of the document for it. */}
+      <a href="#top" className="group flex items-center gap-3 font-display text-[9px] text-muted uppercase no-underline hover:text-flame">
         <PixelArt sprite={megaX} scale={1} className="drop-shadow-[0_0_6px_rgb(65_166_246/0.7)] group-hover:animate-float" />
         Fly back to start
       </a>
