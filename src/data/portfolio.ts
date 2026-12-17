@@ -20,9 +20,9 @@ export const profile = {
   name: 'Sujal Jariwala',
   first: 'Sujal',
   last: 'Jariwala',
-  role: 'Software Engineer',
+  role: 'AI Engineer',
   intro:
-    "Hi! I build software across the stack: React and TypeScript on the front, Go and PostgreSQL on the back, deployed on Cloudflare. Lately I've been writing an LSM-tree storage engine in Rust. Powered by blue flames.",
+    "Hi! I build LLM applications: structured outputs, AI workflows and the backend systems that run them. Right now I'm building an AI resume builder. Powered by blue flames.",
 };
 
 export interface Skill {
