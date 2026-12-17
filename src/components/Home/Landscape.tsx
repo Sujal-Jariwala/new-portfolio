@@ -3,6 +3,7 @@
 const COLS = 200;
 const ROWS = 56;
 
+// `fill` is a class from global.css (land-*), so day and night can repaint it.
 type Rect = { x: number; y: number; w: number; h: number; fill: string };
 
 function ridge(fn: (x: number) => number) {
@@ -29,16 +30,19 @@ function build() {
   const mid = ridge((x) => 15 + 5 * Math.sin(x * 0.09 + 3) + 3 * Math.sin(x * 0.23 + 1));
   const near = ridge((x) => 7 + 2 * Math.sin(x * 0.13 + 0.5) + 1.5 * Math.sin(x * 0.37));
 
-  // Blue-flame glow on the snow caps, for the partner's sake.
-  addColumns(far, '#29366f', { min: 35, fill: '#73eff7' });
-  addColumns(mid, '#333c57');
-  addColumns(near, '#1f2547');
-  near.forEach((h, x) => rects.push({ x, y: ROWS - h, w: 1, h: 1, fill: x % 7 === 0 ? '#73eff7' : '#3b5dc9' }));
-  rects.push({ x: 0, y: ROWS - 2, w: COLS, h: 2, fill: '#10111d' });
+  // Night: blue-flame glow on the snow caps, for the partner's sake.
+  // Day: hazy peaks, green hills and a scatter of flowers.
+  addColumns(far, 'land-far', { min: 35, fill: 'land-cap' });
+  addColumns(mid, 'land-mid');
+  addColumns(near, 'land-near');
+  near.forEach((h, x) => rects.push({ x, y: ROWS - h, w: 1, h: 1, fill: x % 7 === 0 ? 'land-spark' : 'land-edge' }));
+  rects.push({ x: 0, y: ROWS - 2, w: COLS, h: 2, fill: 'land-ground' });
   return rects;
 }
 
-const rects = build();
+// One <path> per colour class rather than hundreds of <rect>s.
+const paths = new Map<string, string>();
+for (const r of build()) paths.set(r.fill, (paths.get(r.fill) ?? '') + `M${r.x} ${r.y}h${r.w}v${r.h}h-${r.w}z`);
 
 export default function Landscape() {
   return (
@@ -49,8 +53,8 @@ export default function Landscape() {
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
-      {rects.map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />
+      {[...paths].map(([fill, d]) => (
+        <path key={fill} className={fill} d={d} />
       ))}
     </svg>
   );

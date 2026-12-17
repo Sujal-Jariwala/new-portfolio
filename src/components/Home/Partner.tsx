@@ -266,7 +266,7 @@ export default function Partner() {
             className="pixel-box relative overflow-hidden px-6 pt-10 pb-12 [--bc:var(--color-ink)]"
             style={{
               background:
-                "radial-gradient(ellipse at 50% 70%, rgb(228 59 68 / 0.16) 0 30%, transparent 60%), repeating-linear-gradient(0deg, #141831 0 8px, #171c3a 8px 16px)",
+                "radial-gradient(ellipse at 50% 70%, rgb(228 59 68 / 0.16) 0 30%, transparent 60%), repeating-linear-gradient(0deg, light-dark(#eef3fa, #141831) 0 8px, light-dark(#f4f7fc, #171c3a) 8px 16px)",
             }}
           >
             <p className="text-center font-display text-[10px] text-gold uppercase">
@@ -320,7 +320,7 @@ export default function Partner() {
             </div>
             {phase === "opening" && (
               <div
-                className="ball-flash pointer-events-none absolute inset-0 z-[3] bg-ink opacity-0"
+                className="ball-flash pointer-events-none absolute inset-0 z-[3] bg-[#f4f4f4] opacity-0"
                 aria-hidden="true"
               />
             )}
@@ -415,7 +415,7 @@ export default function Partner() {
                     className="absolute inset-x-0 bottom-10 flex justify-center"
                     aria-hidden="true"
                   >
-                    <div className="h-6 w-[220px] shrink-0 bg-[#232a4d] shadow-[0_-6px_0_0_#2b3466,14px_0_0_0_#232a4d,-14px_0_0_0_#232a4d]" />
+                    <div className="h-6 w-[220px] shrink-0 bg-[color:light-dark(#c9d6ee,#232a4d)] shadow-[0_-6px_0_0_light-dark(#dfe8f6,#2b3466),14px_0_0_0_light-dark(#c9d6ee,#232a4d),-14px_0_0_0_light-dark(#c9d6ee,#232a4d)]" />
                   </div>
 
                   {hint && (
@@ -495,7 +495,7 @@ export default function Partner() {
 
                   {phase === "evolving" && (
                     <div
-                      className="pointer-events-none absolute inset-0 z-[3] animate-flash bg-ink opacity-0"
+                      className="pointer-events-none absolute inset-0 z-[3] animate-flash bg-[#f4f4f4] opacity-0"
                       aria-hidden="true"
                     />
                   )}

@@ -17,6 +17,152 @@
   view-transition-name: starfield;
 }
 
+/* Day and night crossfade on the theme switch (--day, from global.css). */
+.sky-night,
+.sky-day {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.9s ease;
+}
+.sky-night {
+  opacity: calc(1 - var(--day));
+  /* The day sky's banding, at night: near-black overhead, deepening to a
+     blue-flame glow at the horizon. */
+  background: linear-gradient(
+    180deg,
+    #05060f 0 12%,
+    #080a18 12% 24%,
+    #0b0e21 24% 36%,
+    #0e122b 36% 48%,
+    #111735 48% 59%,
+    #141b40 59% 69%,
+    #17204b 69% 79%,
+    #1a2656 79% 89%,
+    #1f2d65 89%
+  );
+}
+
+/* A blue-flame aurora (assets/aurora.svg, tiling pixel curtains): two layers
+   drifting opposite ways at different scales, breathing in pixel steps. Each
+   layer is a strip one tile wider than the screen that slides by one tile with
+   translate, so the drift is composited on the GPU rather than repainted. */
+.aurora {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42vh;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent 92%);
+  opacity: 0.6;
+  animation: aurora-breathe 7s steps(6) infinite alternate;
+}
+.aurora::before,
+.aurora::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: url('../assets/aurora.svg') repeat-x;
+  will-change: translate;
+}
+.aurora::before {
+  left: 0;
+  width: calc(100% + 960px);
+  background-size: 960px 288px;
+  animation: aurora-left 140s linear infinite;
+}
+.aurora::after {
+  left: -720px;
+  width: calc(100% + 720px);
+  background-size: 720px 216px;
+  background-position: 260px 40px;
+  animation: aurora-right 140s linear infinite;
+}
+@keyframes aurora-left {
+  to { translate: -960px 0; }
+}
+@keyframes aurora-right {
+  to { translate: 720px 0; }
+}
+@keyframes aurora-breathe {
+  from { opacity: 0.38; }
+  to { opacity: 0.68; }
+}
+.sky-day {
+  opacity: var(--day);
+  /* A banded pixel sky: deep blue up top, warm haze at the horizon. */
+  background: linear-gradient(
+    180deg,
+    #63b9ec 0 14%,
+    #78c4ef 14% 27%,
+    #8ecef2 27% 39%,
+    #a5d8f4 39% 50%,
+    #bce2f6 50% 60%,
+    #d2ebf7 60% 70%,
+    #e5f2f6 70% 80%,
+    #f3f3ea 80% 90%,
+    #fbefd6 90%
+  );
+}
+
+.sun {
+  position: absolute;
+  top: 9%;
+  right: 9%;
+  width: clamp(72px, 8vw, 120px);
+  height: auto;
+  /* A stepped glow: two hard-edged halos rather than a soft blur. */
+  filter: drop-shadow(0 0 0 #fff3b8) drop-shadow(0 0 18px rgb(255 226 122 / 0.75));
+}
+/* The moon sits where the sun does, with a cool blue-flame glow. */
+.moon {
+  position: absolute;
+  /* The halo makes the art 27 cells for a 15-cell moon: offsets keep the
+     moon itself where the sun is by day. */
+  top: calc(9% - clamp(28px, 3.1vw, 46px));
+  right: calc(9% - clamp(28px, 3.1vw, 46px));
+  width: clamp(115px, 12.6vw, 187px);
+  height: auto;
+  filter: drop-shadow(0 0 16px rgb(115 239 247 / 0.3));
+  animation: moon-glow 6s steps(3) infinite alternate;
+}
+@keyframes moon-glow {
+  to { filter: drop-shadow(0 0 26px rgb(115 239 247 / 0.45)); }
+}
+
+
+.cloud {
+  position: absolute;
+  left: 0;
+  animation: cloud-drift linear infinite;
+}
+.sun,
+.moon,
+.cloud {
+  height: auto;
+  image-rendering: pixelated;
+}
+/* Night clouds (a shade lighter than the sky behind them) pass in front of
+   the stars, lit along the top by the moon. */
+.night-cloud {
+  filter: drop-shadow(0 -3px 0 #4a62b4);
+  opacity: 0.88;
+}
+
+@keyframes cloud-drift {
+  from { translate: -260px 0; }
+  to { translate: calc(100vw + 40px) 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Parked across the sky instead of drifting. */
+  .cloud { animation: none; }
+  .aurora,
+  .aurora::before,
+  .aurora::after { animation: none; }
+  .cloud:nth-child(odd) { translate: 12vw 0; }
+  .cloud:nth-child(even) { translate: 62vw 0; }
+}
+
 .star-depth {
   position: absolute;
   inset: 0;

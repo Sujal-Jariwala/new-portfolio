@@ -51,7 +51,7 @@ export default function WritingCard({ post }: { post: WritingSummary }) {
           </span>
         </div>
         <h3 className="text-[clamp(13px,1.6vw,16px)] leading-[1.6] group-hover:text-flame">{post.title}</h3>
-        <p className="text-[22px] text-[#dfe7ee]">{post.description}</p>
+        <p className="text-[22px] text-body">{post.description}</p>
         <span className="mt-auto font-display text-[10px] text-gold uppercase">
           <span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:translate-x-1.5">▶</span> Read scroll
         </span>

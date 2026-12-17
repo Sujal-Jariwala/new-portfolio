@@ -4,26 +4,34 @@
 
 /* ---------- design tokens ---------- */
 
+/* Every colour token is light-dark(day, night): the page's color-scheme
+   (set below) picks one, so each Tailwind class follows the theme with no
+   JavaScript. Night is the original palette; day is a bright Pokémon-route
+   palette of cream boxes and navy ink under a blue sky. */
 @theme {
-  --color-bg: #1a1c2c;
-  --color-bg-deep: #10111d;
-  --color-panel: #20243d;
-  --color-panel-2: #2b3254;
-  --color-line: #566c86;
-  --color-shadow: #0a0b14;
-  --color-ink: #f4f4f4;
-  --color-muted: #94b0c2;
-  --color-dim: #566c86;
+  --color-bg: light-dark(#e2f1fa, #1a1c2c);
+  --color-bg-deep: light-dark(#eef5fa, #10111d);
+  --color-panel: light-dark(#fffaf0, #20243d);
+  --color-panel-2: light-dark(#e3eaf4, #2b3254);
+  --color-line: light-dark(#8ea3c4, #566c86);
+  --color-shadow: light-dark(#a3b5d6, #0a0b14);
+  --color-ink: light-dark(#1d2140, #f4f4f4);
+  --color-muted: light-dark(#4a5876, #94b0c2);
+  --color-dim: light-dark(#76849f, #566c86);
+  /* Body copy: a touch softer than ink. */
+  --color-body: light-dark(#2c3554, #dfe7ee);
+  /* The selected inventory slot. */
+  --color-slot-on: light-dark(#d9ebf8, #161a30);
 
-  --color-gold: #ffcd75;
-  --color-orange: #ef7d57;
+  --color-gold: light-dark(#a85d08, #ffcd75);
+  --color-orange: light-dark(#b84a24, #ef7d57);
   --color-red: #b13e53;
-  --color-lime: #a7f070;
-  --color-grass: #38b764;
-  --color-flame: #73eff7;
-  --color-azure: #41a6f6;
+  --color-lime: light-dark(#337a26, #a7f070);
+  --color-grass: light-dark(#2e9a52, #38b764);
+  --color-flame: light-dark(#08727f, #73eff7);
+  --color-azure: light-dark(#1a6dba, #41a6f6);
   --color-cobalt: #3b5dc9;
-  --color-navy: #29366f;
+  --color-navy: light-dark(#c8d6ef, #29366f);
 
   /* Loaded with @font-face in Layout.astro */
   --font-display: 'Press Start 2P', ui-monospace, monospace;
@@ -157,13 +165,38 @@
 
 /* ---------- base ---------- */
 
+/* ---------- day and night ---------- */
+/* The toggle is a checkbox (#theme-toggle, in Layout.astro) and :has() reads
+   it from the root: the theming is all CSS. The page starts in the visitor's
+   system theme and the checkbox flips it; a tiny script beside it only
+   remembers the choice from page to page. Besides color-scheme (for the colour tokens above),
+   --day is 0 at night and 1 by day, for the things that aren't colours: the
+   sky crossfading, the toggle's icons. */
+:root {
+  color-scheme: dark;
+  --day: 0;
+}
+:root:has(#theme-toggle:checked) {
+  color-scheme: light;
+  --day: 1;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --day: 1;
+  }
+  :root:has(#theme-toggle:checked) {
+    color-scheme: dark;
+    --day: 0;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 88px;
+    /* The sky (Starfield) covers the page; this only shows when overscrolling. */
     background-color: var(--color-bg);
-    background-image: linear-gradient(180deg, var(--color-bg-deep) 0%, var(--color-bg) 55%, #1f2547 100%);
-    background-attachment: fixed;
   }
 
   body {
@@ -226,6 +259,241 @@
       transition-duration: 0.001ms !important;
     }
   }
+}
+
+/* The hero's pixel landscape (components/Home/Landscape.tsx). */
+.land-far { fill: light-dark(#a6bce3, #29366f); }
+.land-cap { fill: light-dark(#ffffff, #73eff7); }
+.land-mid { fill: light-dark(#76b86e, #333c57); }
+.land-near { fill: light-dark(#4a9a55, #1f2547); }
+.land-edge { fill: light-dark(#6cc070, #3b5dc9); }
+.land-spark { fill: light-dark(#ffd75e, #73eff7); }
+.land-ground { fill: light-dark(#3b7f47, #10111d); }
+
+/* The day/night switch in the nav (components/common/Nav.tsx): a track with a
+   faint moon and sun at either end, and a knob that steps across to cover
+   the current one. */
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 62px;
+  height: 32px;
+  padding: 0 8px;
+  margin: 3px;
+  background: light-dark(#8ecef2, #10111d);
+  color: light-dark(#fffaf0, #566c86);
+  box-shadow:
+    0 -3px 0 0 var(--color-shadow),
+    0 3px 0 0 var(--color-shadow),
+    -3px 0 0 0 var(--color-shadow),
+    3px 0 0 0 var(--color-shadow),
+    inset 3px 3px 0 0 rgb(0 0 0 / 0.18);
+  transition: background-color 0.6s ease;
+}
+:root:has(#theme-toggle:focus-visible) .theme-toggle {
+  outline: 4px solid var(--color-flame);
+  outline-offset: 5px;
+}
+.theme-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: light-dark(#fff3b8, #29366f);
+  box-shadow:
+    inset -3px -3px 0 0 rgb(0 0 0 / 0.22),
+    inset 3px 3px 0 0 rgb(255 255 255 / 0.25);
+  translate: calc(var(--day) * 30px) 0;
+  /* Pixel steps, like a sprite moving tile by tile. */
+  transition: translate 0.32s steps(5), background-color 0.6s ease;
+}
+.theme-knob > svg {
+  grid-area: 1 / 1;
+  transition: opacity 0.3s steps(2), rotate 0.5s steps(4);
+}
+.theme-knob-moon {
+  color: #ffcd75;
+  opacity: calc(1 - var(--day));
+  rotate: calc(var(--day) * -90deg);
+}
+.theme-knob-sun {
+  color: #e09a16;
+  opacity: var(--day);
+  rotate: calc((1 - var(--day)) * 90deg);
+}
+.theme-toggle:hover .theme-knob {
+  filter: brightness(1.12);
+}
+
+/* The nav logo: a blue flame by night, an orange one by day. */
+.nav-logo {
+  filter: drop-shadow(0 0 8px light-dark(rgb(255 130 30 / 0.6), rgb(65 166 246 / 0.55)));
+}
+.nav-logo > img {
+  grid-area: 1 / 1;
+  transition: opacity 0.6s ease;
+}
+.nav-logo-night { opacity: calc(1 - var(--day)); }
+.nav-logo-day { opacity: var(--day); }
+
+/* ---------- hero name and class ---------- */
+
+/* The name. Night: white and flame blue with stepped shadows. Day: styled like
+   a Pokémon logo, cream and yellow inside a navy pixel outline, so it holds up
+   against the bright sky. The outline shadows are transparent at night. */
+.hero-first,
+.hero-last {
+  --o: light-dark(#1d2a6b, transparent);
+  text-shadow:
+    3px 0 0 var(--o), -3px 0 0 var(--o), 0 3px 0 var(--o), 0 -3px 0 var(--o),
+    3px 3px 0 var(--o), -3px 3px 0 var(--o), 3px -3px 0 var(--o), -3px -3px 0 var(--o),
+    5px 5px 0 var(--d1), 9px 9px 0 var(--d2);
+}
+.hero-first {
+  color: light-dark(#fffaf0, #f4f4f4);
+  --d1: light-dark(#1d2a6b, #29366f);
+  --d2: light-dark(rgb(29 42 107 / 0.3), #0a0b14);
+}
+.hero-last {
+  color: light-dark(#ffcb05, #73eff7);
+  --o: light-dark(#2a4ba0, transparent);
+  --d1: light-dark(#1d2a6b, #3b5dc9);
+  --d2: light-dark(rgb(29 42 107 / 0.3), #0a0b14);
+}
+
+/* The class badge. One set of rules; light-dark() and --day give it two moods:
+   - Night: a dark plate with a blue-flame edge, its title burning in the
+     site's blue flame, and an ember stepping along the bottom.
+   - Day:   a gold plaque, its title bronze foil with a sunlit shine sweeping
+     across like a holo card, and a sun glint instead of the packet. */
+.class-badge {
+  --edge: light-dark(#b8700f, #73eff7);
+  --glow: light-dark(rgb(255 196 64 / 0.5), rgb(115 239 247 / 0.32));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 3px;
+  padding: 12px 16px 11px;
+  background-image:
+    repeating-linear-gradient(0deg, light-dark(transparent, rgb(115 239 247 / 0.07)) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, light-dark(#fff8e2, #161d3c), light-dark(#ffe6a8, #0a0e20));
+  box-shadow:
+    0 -3px 0 0 var(--edge),
+    0 3px 0 0 var(--edge),
+    -3px 0 0 0 var(--edge),
+    3px 0 0 0 var(--edge),
+    6px 7px 0 0 var(--color-shadow),
+    0 0 24px 2px var(--glow),
+    inset 0 0 0 3px light-dark(#fff3c4, rgb(115 239 247 / 0.14));
+}
+
+/* A light sweeping across the plate: a bright shine by day, a faint scan by night. */
+.class-badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 40%, light-dark(rgb(255 255 255 / 0.85), rgb(115 239 247 / 0.16)) 50%, transparent 60%) 0 0 / 300% 100%;
+  animation: badge-shine 4.2s ease-in-out infinite;
+}
+@keyframes badge-shine {
+  from { background-position: 100% 0; }
+  60%, to { background-position: 0% 0; }
+}
+
+/* An ember (night) or glint (day), stepping along the bottom edge. */
+.class-badge::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: -18px;
+  width: 18px;
+  height: 3px;
+  background: light-dark(#fffbe6, #73eff7);
+  box-shadow: 0 0 10px 2px light-dark(rgb(255 214 102 / 0.95), rgb(115 239 247 / 0.9));
+  animation: class-pulse 2.8s steps(28) infinite;
+}
+@keyframes class-pulse {
+  to { left: 100%; }
+}
+
+.class-title {
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.9vw, 19px);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-top: 2px;
+  color: transparent;
+  /* Two fills, clipped to the letters:
+     - top:    bronze foil with a shine (day); fully transparent at night
+     - bottom: a blue flame in hard pixel bands, white-hot at the tips (night);
+               hidden under the foil by day. */
+  background-image:
+    linear-gradient(
+      100deg,
+      light-dark(#8a4a05, transparent) 0%,
+      light-dark(#b8700f, transparent) 16%,
+      light-dark(#ffe9a0, transparent) 26%,
+      light-dark(#b8700f, transparent) 36%,
+      light-dark(#8a4a05, transparent) 50%,
+      light-dark(#9a5507, transparent) 75%,
+      light-dark(#8a4a05, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      #e8fdff 0 30%,
+      #73eff7 30% 58%,
+      #41a6f6 58% 82%,
+      #3b5dc9 82%
+    );
+  background-size: 250% 100%, 100% 140%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter:
+    drop-shadow(2px 2px 0 light-dark(#5c3200, #1d2a6b))
+    drop-shadow(0 0 6px light-dark(transparent, rgb(65 166 246 / 0.55)));
+  /* In pixel steps: the foil's shine crosses by day, and at night the flame
+     bands lick up and down. */
+  animation: class-burn steps(26) infinite;
+  animation-duration: calc(2.6s + var(--day) * 1.8s);
+}
+@keyframes class-burn {
+  /* The foil moves one full gradient width per loop, so it repeats seamlessly. */
+  0% { background-position: 0% 0, 0 0%; }
+  20% { background-position: -33.333% 0, 0 100%; }
+  35% { background-position: -58.333% 0, 0 30%; }
+  55% { background-position: -91.667% 0, 0 90%; }
+  70% { background-position: -116.667% 0, 0 10%; }
+  85% { background-position: -141.667% 0, 0 70%; }
+  100% { background-position: -166.667% 0, 0 0%; }
+}
+
+/* Sparks either side: a twinkling + star at night, turned 45° into a sun glint by day. */
+.class-spark {
+  --c: light-dark(#e09a16, #f4f4f4);
+  width: 3px;
+  height: 3px;
+  margin: 0 3px;
+  background: var(--c);
+  box-shadow: 3px 0 0 var(--c), -3px 0 0 var(--c), 0 3px 0 var(--c), 0 -3px 0 var(--c);
+  rotate: calc(var(--day) * 45deg);
+  transition: rotate 0.5s steps(3);
+  animation: spark-twinkle 1.6s steps(2) infinite;
+}
+.class-spark:last-child {
+  animation-delay: 0.8s;
+}
+@keyframes spark-twinkle {
+  50% { scale: 0.45; opacity: 0.55; }
 }
 
 /* ---------- pixel primitives ---------- */
@@ -324,7 +592,7 @@
 
 @utility btn-primary {
   --btn-bg: var(--color-gold);
-  --btn-bg-hover: #ffe0a3;
+  --btn-bg-hover: light-dark(#8f4e06, #ffe0a3);
   --btn-fg: var(--color-bg);
 }
 
@@ -347,7 +615,7 @@
 
 /* Faint CRT scanlines over the page. */
 @utility scanlines {
-  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.1) 0 2px, transparent 2px 4px);
+  background: repeating-linear-gradient(180deg, light-dark(rgb(29 33 64 / 0.035), rgb(0 0 0 / 0.1)) 0 2px, transparent 2px 4px);
 }
 
 /* Vertical rhythm for home page sections. */
@@ -624,6 +892,12 @@
 /* Two red halves on a hinge: the left holds the lens and the screen with the
    Pokémon, the right swings open with its entry (components/Home/Partner.tsx). */
 .dex {
+  /* A device with its own dark screens: it keeps the night palette by day,
+     since light-dark() resolves against the element's own color-scheme. */
+  color-scheme: dark;
+  /* Set here, not inherited: an inherited colour arrives already resolved for
+     the page's scheme. */
+  color: var(--color-ink);
   display: grid;
   /* One column on phones, held to the screen width so the halves can't spill. */
   grid-template-columns: minmax(0, 1fr);

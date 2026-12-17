@@ -24,7 +24,8 @@ import { partnerCss } from '../lib/partner-css';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#10111d" />
+    <meta name="theme-color" content="#10111d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef5fa" media="(prefers-color-scheme: light)" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <link rel="icon" type="image/svg+xml" href={logo.src} />
@@ -53,6 +54,31 @@ import { partnerCss } from '../lib/partner-css';
     </script>
   </head>
   <body>
+    <!-- The day/night switch. CSS reads this checkbox with :has() and does all
+         the theming (global.css); the nav's sun/moon switch is its <label>. It
+         flips the visitor's system theme. The script only remembers the choice
+         across pages: it runs before anything paints, so there's no flash. -->
+    <input type="checkbox" id="theme-toggle" class="sr-only" autocomplete="off" aria-label="Switch between day and night theme" />
+    <script is:inline>
+      (function () {
+        var box = document.getElementById('theme-toggle');
+        var system = function () { return matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night'; };
+        var other = function (t) { return t === 'day' ? 'night' : 'day'; };
+        // Checked means "the opposite of the system theme".
+        var apply = function () {
+          var saved = null;
+          try { saved = localStorage.getItem('theme'); } catch (e) {}
+          box.checked = saved === other(system());
+        };
+        apply();
+        box.addEventListener('change', function () {
+          try { localStorage.setItem('theme', box.checked ? other(system()) : system()); } catch (e) {}
+        });
+        // Back/forward can bring back a page (or its checkbox state) from
+        // before the last switch: sync it again whenever a page is shown.
+        addEventListener('pageshow', apply);
+      })();
+    </script>
     <Starfield />
     <div class="scanlines pointer-events-none fixed inset-0 z-[200] [view-transition-name:scanlines]" aria-hidden="true"></div>
     <Nav client:load />

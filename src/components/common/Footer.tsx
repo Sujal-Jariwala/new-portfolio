@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <footer className="container-px flex flex-wrap items-center justify-between gap-3 pt-16 pb-10 text-[19px] text-dim">
       <p>
-        © {year} {profile.name} · Built with Astro + React · Fuelled by <span className="text-flame">blue flames</span>
+        © {year} {profile.name} · Built with Preact + Astro · Fuelled by <span className="text-flame">blue flames</span>
       </p>
       <p className="tracking-[0.15em] opacity-50" title="try it">
         ↑↑↓↓←→←→BA

@@ -74,7 +74,7 @@ export default function Inventory() {
                 onClick={() => setSelected(i)}
                 onMouseEnter={() => setSelected(i)}
                 onFocus={() => setSelected(i)}
-                className="group pixel-inset flex aspect-square animate-pop-in min-w-0 flex-col items-center justify-center gap-3 border-0 bg-bg-deep px-1.5 py-2.5 font-body text-xl text-muted outline-none hover:text-ink focus-visible:text-ink aria-pressed:bg-[#161a30] aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_3px_var(--color-flame),inset_0_0_0_6px_var(--color-shadow)] max-[420px]:text-[17px]"
+                className="group pixel-inset flex aspect-square animate-pop-in min-w-0 flex-col items-center justify-center gap-3 border-0 bg-bg-deep px-1.5 py-2.5 font-body text-xl text-muted outline-none hover:text-ink focus-visible:text-ink aria-pressed:bg-slot-on aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_3px_var(--color-flame),inset_0_0_0_6px_var(--color-shadow)] max-[420px]:text-[17px]"
               >
                 <span className={`${tile} size-16 group-aria-pressed:animate-float max-[420px]:size-12`}>
                   <BrandIcon icon={s.icon} color={s.color} size={40} className="max-[420px]:size-7" />
@@ -91,7 +91,7 @@ export default function Inventory() {
               onClick={() => setSelected('key')}
               onMouseEnter={() => setSelected('key')}
               onFocus={() => setSelected('key')}
-              className="group pixel-inset col-span-3 flex animate-pop-in min-w-0 items-center gap-4 border-0 bg-bg-deep px-4 py-3 text-left font-body text-xl text-muted outline-none hover:text-ink focus-visible:text-ink aria-pressed:bg-[#161a30] aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_3px_var(--color-flame),inset_0_0_0_6px_var(--color-shadow)] max-[420px]:text-[17px]"
+              className="group pixel-inset col-span-3 flex animate-pop-in min-w-0 items-center gap-4 border-0 bg-bg-deep px-4 py-3 text-left font-body text-xl text-muted outline-none hover:text-ink focus-visible:text-ink aria-pressed:bg-slot-on aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_3px_var(--color-flame),inset_0_0_0_6px_var(--color-shadow)] max-[420px]:text-[17px]"
             >
               <span className={`${tile} size-16 group-aria-pressed:animate-float max-[420px]:size-12`}>
                 <PixelArt sprite={megaStone} scale={3} className="drop-shadow-[0_0_8px_rgb(115_239_247/0.6)] max-[420px]:size-[30px]" />

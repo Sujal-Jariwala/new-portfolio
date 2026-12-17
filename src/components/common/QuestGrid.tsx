@@ -52,7 +52,7 @@ function QuestCard({ quest: q, from }: { quest: Quest; from: 'left' | 'right' })
         </div>
       </div>
 
-      <p className="text-[23px] text-[#dfe7ee]">{q.desc}</p>
+      <p className="text-[23px] text-body">{q.desc}</p>
 
       {q.id === 'resumetop' && <ResumeDemo />}
       {q.id === 'lsm' && <WalDemo />}
@@ -110,7 +110,7 @@ function ResumeDemo() {
   ];
   return (
     <div className={`${screen} flex items-stretch gap-4`} aria-hidden="true">
-      <div className="grid flex-1 gap-2 bg-ink p-3">
+      <div className="grid flex-1 gap-2 bg-[#f4f4f4] p-3">
         <span className="block h-2.5 w-[45%] bg-red" />
         {lines.map(([w, d]) => (
           <span key={d} className="block h-1.5 w-0 animate-write bg-muted" style={{ '--w': w, animationDelay: d } as CSSProperties} />
@@ -118,7 +118,7 @@ function ResumeDemo() {
       </div>
       <div className="flex flex-col justify-between gap-2.5 font-display text-[9px]">
         <span className="animate-blink bg-gold p-2 text-center text-bg">✦ AI</span>
-        <span className="bg-red p-2 text-center text-ink">PDF ↓</span>
+        <span className="bg-red p-2 text-center text-[#f4f4f4]">PDF ↓</span>
       </div>
     </div>
   );
@@ -202,7 +202,7 @@ function WalDemo() {
             <span
               key={i}
               className={`h-[18px] ${i < cells.length ? 'shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.3)]' : ''}`}
-              style={{ background: i < synced ? '#3b5dc9' : i < cells.length ? cells[i] : '#1c2038' }}
+              style={{ background: i < synced ? '#3b5dc9' : i < cells.length ? cells[i] : 'light-dark(#dfe7f2, #1c2038)' }}
             />
           ))}
         </div>

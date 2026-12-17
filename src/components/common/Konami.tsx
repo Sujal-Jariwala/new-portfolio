@@ -1,5 +1,4 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { requestPartner } from "../../scripts/partner";
 
 const CODE = [
   "ArrowUp",
@@ -31,7 +30,9 @@ export default function Konami() {
       pos = 0;
 
       setToast(true);
-      requestPartner({ id: "charizard", mega: "x" });
+      // Loaded only when the code is entered: the partner script pulls in the
+      // portfolio's data, which most pages never need.
+      import("../../scripts/partner").then(({ requestPartner }) => requestPartner({ id: "charizard", mega: "x" }));
       clearTimeout(timer);
       timer = window.setTimeout(() => setToast(false), 2400);
 

@@ -8,7 +8,7 @@ export default function Contact() {
   return (
     <section id="contact" className="section-pad">
       <div className="container-px">
-        <SectionHead num="05" title="Save point" />
+        <SectionHead num="06" title="Save point" />
 
         <div {...reveal('pop')} className="pixel-box flex flex-col items-center gap-5 overflow-hidden bg-panel/95 px-6 pt-14 pb-8 text-center [--bc:var(--color-ink)]">
           <PixelArt sprite={star} scale={4} className="absolute top-7 left-[12%] animate-blink [animation-duration:1.6s]" />

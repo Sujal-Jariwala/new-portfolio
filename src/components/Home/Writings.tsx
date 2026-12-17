@@ -10,7 +10,7 @@ export default function Writings({ posts }: Props) {
   return (
     <section id="writing" className="section-pad">
       <div className="container-px">
-        <SectionHead num="04" title="Writing" lead="Notes from the build log: what I'm making and what I learn along the way." />
+        <SectionHead num="05" title="Writing" lead="Notes from the build log: what I'm making and what I learn along the way." />
 
         {posts.length === 0 ? (
           <p className="text-muted">No scrolls yet. Check back soon.</p>

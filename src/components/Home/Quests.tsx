@@ -9,7 +9,7 @@ export default function Quests() {
   return (
     <section id="quests" className="section-pad">
       <div className="container-px">
-        <SectionHead num="03" title="Quest log" lead="Things I've built, and the one I'm building now." />
+        <SectionHead num="04" title="Quest log" lead="Things I've built, and the one I'm building now." />
         <QuestGrid quests={featured} />
         <div className="mt-12 flex justify-center">
           <a className="btn" href="/quests">

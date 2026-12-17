@@ -56,6 +56,153 @@ export const keyItem = {
   desc: "Hold it up to your partner and it Mega Evolves. Not a skill, but the most important thing in this bag.",
 };
 
+/* ---------- moveset ---------- */
+// The Moveset section's tabs: what I've built, bugs I've fixed, and
+// architecture before and after. Written to be skimmed: a one-line summary,
+// then short bullet points.
+
+export type EntryType = 'Data' | 'LLM' | 'Pipeline' | 'Rendering' | 'Layout' | 'Frontend';
+
+export interface Entry {
+  id: string;
+  name: string;
+  /** Picks the type chip's colour in Moves.tsx. */
+  type: EntryType;
+  project: string;
+  /** Optional link for the project name. */
+  href?: string;
+  /** One plain-English line, for anyone skimming. */
+  summary: string;
+  /** A before-and-after table, shown above the bullet groups. */
+  compare?: { before: string; after: string; rows: [metric: string, before: string, after: string][] };
+  /** Bullet groups. A label shows above its group. */
+  sections: { label?: string; points: string[] }[];
+}
+
+export interface MovesetTab {
+  id: string;
+  label: string;
+  /** The info panel's heading, e.g. "Move info". */
+  info: string;
+  /** Leads into the project name, e.g. "Used in". */
+  where: string;
+  entries: Entry[];
+}
+
+const resumeTop = { project: 'ResumeTop', href: 'https://resumetop.net' };
+const pawFront = { project: 'PawFront' };
+
+export const moveset: MovesetTab[] = [
+  {
+    id: 'implementations',
+    label: 'Implementations',
+    info: 'Move info',
+    where: 'Used in',
+    entries: [
+      {
+        id: 'ingestion', name: 'Document Ingestion', type: 'Data', ...resumeTop,
+        summary: 'Lets users upload their resume safely.',
+        sections: [{ points: ['Every PDF is virus-scanned (ClamAV)', 'Rebuilt clean with Ghostscript to strip hidden threats', 'All in memory: the raw file is never stored'] }],
+      },
+      {
+        id: 'parsing', name: 'Document Parsing', type: 'Data', ...resumeTop,
+        summary: 'Turns a PDF into text the AI can read.',
+        sections: [{ points: ['Parsed to plain text, which keeps the structure', 'Parsed to MDX too, which catches links hidden behind icons', 'Both are kept, so nothing gets lost'] }],
+      },
+      {
+        id: 'context', name: 'Context Injection', type: 'LLM', ...resumeTop,
+        summary: 'Gives the AI the full picture.',
+        sections: [{ points: ['Both parsed versions go into the prompt', 'Structure from the text, every link from the MDX', 'The AI works from your resume, not from guesses'] }],
+      },
+      {
+        id: 'llm', name: 'LLM Integration', type: 'LLM', ...resumeTop,
+        summary: 'Puts AI to work inside the product.',
+        sections: [{ points: ['The AI reads your uploaded resume', 'It fills in the builder for you', 'You edit instead of retyping'] }],
+      },
+      {
+        id: 'structured', name: 'Structured Outputs', type: 'LLM', ...resumeTop,
+        summary: 'Makes AI answers predictable.',
+        sections: [{ points: ['The AI is given the exact shape (schema) to return', 'Answers come back as clean data, not loose text', 'Saved straight to the database'] }],
+      },
+      {
+        id: 'workflow', name: 'AI Workflow Orchestration', type: 'Pipeline', ...resumeTop,
+        summary: 'Runs it all as one pipeline.',
+        sections: [{ points: ['Upload → scan → rebuild → parse → AI → save', 'A clear success or failure (200 or 500)', 'On success, your resume opens ready to edit'] }],
+      },
+    ],
+  },
+  {
+    id: 'bugs',
+    label: 'Bug fixes',
+    info: 'Bug report',
+    where: 'Fixed in',
+    entries: [
+      {
+        id: 'ipad-blank', name: 'Blank sections on iPad', type: 'Rendering', ...pawFront,
+        summary: 'Parts of the site vanished on some iPads.',
+        sections: [
+          { label: 'Bug', points: ['On sideways iPads, some sections never appeared'] },
+          { label: 'Cause', points: ['The desktop layout was shrunk to fit the screen', 'Scroll animations misread the shrunken sizes'] },
+          { label: 'Fix', points: ['Removed the shrinking', 'Sideways iPads now get a layout made for them'] },
+          { label: 'Impact', points: ['41 special-case CSS rules and a zoom helper deleted'] },
+        ],
+      },
+      {
+        id: 'cards-heading', name: 'Cards over a heading', type: 'Layout', ...pawFront,
+        summary: 'Picture cards overlapped a heading.',
+        sections: [
+          { label: 'Bug', points: ['On screens up to 1400px wide, cards rose into the heading'] },
+          { label: 'Cause', points: ['The cards rose the same amount on every screen'] },
+          { label: 'Fix', points: ['The rise now fits the space above it'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'architecture',
+    label: 'Architecture',
+    info: 'Arch notes',
+    where: 'Built for',
+    entries: [
+      {
+        id: 'pawfront-arch', name: 'React SPA to Astro', type: 'Frontend', ...pawFront,
+        summary: 'Rebuilt a marketing site: 6× lighter pages, every page readable by Google.',
+        // Figures from my Architecture_Comparison deck: Lighthouse on all 7
+        // pages, 3 runs each, on a simulated mid-range phone (December 2026).
+        compare: {
+          before: 'React SPA',
+          after: 'Astro',
+          rows: [
+            ['Speed score', '75/100', '88/100'],
+            ['First paint', '2.9 s', '2.3 s'],
+            ['Page size', '5.0 MB', '0.8 MB'],
+            ['Code per page', '234 KB', '8–18 KB'],
+            ['Whole site', '50.5 MB', '6.5 MB'],
+            ['Search score', '83/100', '100/100'],
+            ['Words Google reads', '0', '12,946'],
+            ['Outside calls', '9', '0'],
+          ],
+        },
+        sections: [{ label: 'Impact', points: ['Pages show sooner and never freeze', 'Google and link previews see every page in full', '8× smaller site: less to store and serve'] }],
+      },
+      {
+        id: 'resumetop-arch', name: 'One app, two rendering modes', type: 'Frontend', ...resumeTop,
+        summary: 'Each part of the product rendered the way it’s used.',
+        compare: {
+          before: 'All React',
+          after: 'What I built',
+          rows: [
+            ['Landing, pricing, blog', 'Built in browser', 'Pre-built HTML'],
+            ['Resume editor', 'React', 'React'],
+            ['JavaScript', 'Every page', 'Only where needed'],
+          ],
+        },
+        sections: [{ label: 'Impact', points: ['Marketing pages load fast and are easy for Google to read', 'The editor stays fully interactive', 'JavaScript only ships where it earns its keep'] }],
+      },
+    ],
+  },
+];
+
 /* ---------- partners ---------- */
 // My party, as fan-made pixel sprites (data/sprites.ts). Each one has a base
 // form and one or two Mega forms; with two, you pick the stone. Front-facing

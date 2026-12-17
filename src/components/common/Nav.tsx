@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 // Imported (not in public/) so Astro fingerprints it and it can be cached forever.
 import logo from "../../assets/logo.svg";
+import logoDay from "../../assets/logo-day.svg";
 
 const links = [
   { id: "start", label: "Start" },
   { id: "partner", label: "Partner" },
   { id: "inventory", label: "Inventory" },
+  { id: "moves", label: "Moves" },
   { id: "quests", label: "Quests" },
   { id: "writing", label: "Writing" },
   { id: "contact", label: "Contact" },
@@ -47,6 +49,35 @@ function MenuIcon({ open }: { open: boolean }) {
         <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
       ))}
     </svg>
+  );
+}
+
+/** 7×7 pixel icons for the day/night switch. */
+const SUN = ['...#...', '.#...#.', '..###..', '#.###.#', '..###..', '.#...#.', '...#...'];
+const MOON = ['..####.', '.###...', '###....', '###....', '###....', '.###...', '..####.'];
+
+function PixelIcon({ rows, className }: { rows: string[]; className?: string }) {
+  return (
+    <svg viewBox="0 0 7 7" width="14" height="14" shapeRendering="crispEdges" fill="currentColor" aria-hidden="true" className={className}>
+      {rows.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null)))}
+    </svg>
+  );
+}
+
+/**
+ * Day/night switch: the label for the #theme-toggle checkbox in Layout.astro.
+ * CSS reads that checkbox and swaps the theme (global.css).
+ */
+function ThemeToggle() {
+  return (
+    <label htmlFor="theme-toggle" className="theme-toggle" title="Day / night">
+      <PixelIcon rows={MOON} className="theme-track-moon" />
+      <PixelIcon rows={SUN} className="theme-track-sun" />
+      <span className="theme-knob" aria-hidden="true">
+        <PixelIcon rows={MOON} className="theme-knob-moon" />
+        <PixelIcon rows={SUN} className="theme-knob-sun" />
+      </span>
+    </label>
   );
 }
 
@@ -132,23 +163,21 @@ export default function Nav() {
             href="/#start"
             aria-label="Sujal Jariwala, back to top"
           >
-            {/* assets/logo.svg: a pixel blue flame with an S in its core. */}
-            <img
-              src={logo.src}
-              alt=""
-              width={32}
-              height={44}
-              className="h-11 w-8 drop-shadow-[0_0_8px_rgb(65_166_246/0.55)] [image-rendering:pixelated] group-hover:animate-float"
-            />
+            {/* assets/logo.svg: a pixel blue flame with an S in its core. By
+                day it burns orange (logo-day.svg); CSS crossfades the two. */}
+            <span className="nav-logo grid h-11 w-8 shrink-0 group-hover:animate-float">
+              <img src={logo.src} alt="" width={32} height={44} className="nav-logo-night h-11 w-8 [image-rendering:pixelated]" />
+              <img src={logoDay.src} alt="" width={32} height={44} className="nav-logo-day h-11 w-8 [image-rendering:pixelated]" />
+            </span>
             <span className="flex flex-col">
               <span className="text-2xl leading-none text-muted group-hover:text-ink">
-                sujal<span className="text-flame">.exe</span>
+                sujal<span className="text-[color:light-dark(#b84a24,#73eff7)]">.exe</span>
               </span>
               {/* Small screens: where you are, like a game's area name. */}
               <span
                 key={active ?? "none"}
                 aria-hidden="true"
-                className="mt-1.5 animate-swap font-display text-[8px] uppercase text-dim md:hidden"
+                className="mt-1.5 animate-swap font-display text-[8px] uppercase text-dim lg:hidden"
               >
                 <span className="text-flame">▸</span>{" "}
                 {links[Math.max(activeIndex, 0)].label}
@@ -157,7 +186,7 @@ export default function Nav() {
           </a>
 
           {/* Wide screens: the links sit in the bar. */}
-          <nav aria-label="Sections" className="max-md:hidden">
+          <nav aria-label="Sections" className="max-lg:hidden">
             <ul
               ref={list}
               className="relative flex gap-1"
@@ -199,6 +228,9 @@ export default function Nav() {
             </ul>
           </nav>
 
+          <div className="flex items-center gap-4">
+          <ThemeToggle />
+
           {/* Small screens: a pause menu. */}
           <button
             ref={toggle}
@@ -206,17 +238,18 @@ export default function Nav() {
             aria-expanded={open}
             aria-controls="pause-menu"
             onClick={() => setOpen((o) => !o)}
-            className={`pixel-tile mr-[3px] flex items-center gap-2.5 px-3 py-2.5 font-display text-[9px] uppercase md:hidden ${open ? "bg-flame text-bg" : "bg-panel text-ink"}`}
+            className={`pixel-tile mr-[3px] flex items-center gap-2.5 px-3 py-2.5 font-display text-[9px] uppercase lg:hidden ${open ? "bg-flame text-bg" : "bg-panel text-ink"}`}
           >
             <MenuIcon open={open} />
             Menu
           </button>
+          </div>
 
           {open && (
             <nav
               id="pause-menu"
               aria-label="Sections"
-              className="pixel-box absolute top-[calc(100%+16px)] right-0 w-[min(250px,calc(100%-8px))] animate-menu-open bg-panel [--bc:var(--color-flame)] md:hidden"
+              className="pixel-box absolute top-[calc(100%+16px)] right-0 w-[min(250px,calc(100%-8px))] animate-menu-open bg-panel [--bc:var(--color-flame)] lg:hidden"
             >
               <p className="flex items-center justify-between border-b-4 border-shadow bg-bg-deep px-4 py-3 font-display text-[8px] uppercase text-dim">
                 <span>
@@ -270,7 +303,7 @@ export default function Nav() {
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-40 bg-bg-deep/55 md:hidden"
+          className="fixed inset-0 z-40 bg-bg-deep/55 lg:hidden"
         />
       )}
     </>

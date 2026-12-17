@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import PixelArt from "../common/PixelArt";
 import BrandIcon from "../common/BrandIcon";
 import { avatar, heart, megaX } from "../../data/sprites";
@@ -50,22 +50,7 @@ const label = "block min-w-6 font-display text-[10px] uppercase text-muted";
  * as static HTML, so React never hydrates or re-renders its hundreds of rects.
  */
 export default function Hero({ children }: { children?: ReactNode }) {
-  const [typed, setTyped] = useState(profile.role);
   const [jumps, setJumps] = useState(0);
-
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const text = profile.role;
-    let i = 0;
-    let timer = 0;
-    setTyped("");
-    const tick = () => {
-      setTyped(text.slice(0, ++i));
-      if (i < text.length) timer = window.setTimeout(tick, 70);
-    };
-    timer = window.setTimeout(tick, 900);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <section
@@ -99,45 +84,39 @@ export default function Hero({ children }: { children?: ReactNode }) {
 
       <div className="container-px relative z-[1] grid items-center gap-14 lg:grid-cols-[1.35fr_1fr] max-lg:gap-12">
         <div>
-          <p className="mb-6 animate-enter-up font-display text-[11px] uppercase text-lime">
-            <span className="animate-blink">■</span> Player 1 ready
-          </p>
-
           <h1
             aria-label={profile.name}
             className="flex flex-col gap-2.5 text-[clamp(30px,6.2vw,64px)] leading-[1.1] uppercase"
           >
-            <span
-              aria-hidden="true"
-              className="[text-shadow:4px_4px_0_var(--color-navy),8px_8px_0_var(--color-shadow)]"
-            >
+            <span aria-hidden="true" className="hero-first">
               {dropLetters(profile.first, 150)}
             </span>
-            <span
-              aria-hidden="true"
-              className="animate-flicker text-flame [text-shadow:4px_4px_0_var(--color-cobalt),8px_8px_0_var(--color-shadow)]"
-            >
+            <span aria-hidden="true" className="hero-last animate-flicker">
               {dropLetters(profile.last, 150 + profile.first.length * 55)}
             </span>
           </h1>
 
+          {/* The class, as a badge (styles in global.css): by night a neon
+              holo plate with a data pulse, by day a gold plaque with a sunlit
+              shine. Pure CSS, so it changes with the theme. */}
           <p
-            className="mt-7 mb-8 min-h-[1.4em] animate-enter-up font-display [animation-delay:750ms] text-[clamp(11px,1.6vw,15px)] uppercase text-flame"
+            className="mt-7 mb-8 flex animate-enter-up flex-wrap items-center gap-x-4 gap-y-3 [animation-delay:750ms]"
             aria-label={`Class: ${profile.role}`}
           >
-            <span className="mr-2 text-muted" aria-hidden="true">
+            <span className="font-display text-[clamp(11px,1.6vw,15px)] text-muted uppercase" aria-hidden="true">
               Class:
             </span>
-            <span aria-hidden="true">{typed}</span>
-            <span className="animate-blink text-gold" aria-hidden="true">
-              _
+            <span className="class-badge" aria-hidden="true">
+              <i className="class-spark" />
+              <span className="class-title">{profile.role}</span>
+              <i className="class-spark" />
             </span>
           </p>
 
           <div
             className={`${panel} max-w-[580px] animate-enter-up px-6 [animation-delay:900ms] pt-[22px] pb-[30px] text-2xl`}
           >
-            <p className="absolute -top-[18px] left-4 bg-cobalt px-2 py-1.5 font-display text-[9px] shadow-[0_0_0_3px_var(--color-ink)]">
+            <p className="absolute -top-[18px] left-4 bg-cobalt px-2 py-1.5 font-display text-[9px] text-[#f4f4f4] shadow-[0_0_0_3px_var(--color-ink)]">
               SUJAL
             </p>
             <p>{profile.intro}</p>
@@ -173,7 +152,7 @@ export default function Hero({ children }: { children?: ReactNode }) {
                       target={external ? "_blank" : undefined}
                       rel={external ? "noopener" : undefined}
                       aria-label={c.label}
-                      className="group pixel-tile relative grid size-11 place-items-center bg-[#2e3660] text-muted no-underline transition-[translate,color,background-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 hover:bg-navy hover:text-flame focus-visible:-translate-y-1.5 focus-visible:text-flame"
+                      className="group pixel-tile relative grid size-11 place-items-center bg-[#2e3660] text-[#94b0c2] no-underline transition-[translate,color,background-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 hover:bg-navy hover:text-flame focus-visible:-translate-y-1.5 focus-visible:text-flame"
                     >
                       {c.icon ? (
                         <BrandIcon
@@ -221,7 +200,7 @@ export default function Hero({ children }: { children?: ReactNode }) {
             type="button"
             aria-label="Make Sujal jump"
             onClick={() => setJumps((n) => n + 1)}
-            className="relative grid w-full place-items-center border-0 pt-[18px] pb-2.5 shadow-[inset_0_0_0_4px_var(--color-shadow)] [background:linear-gradient(transparent_82%,var(--color-navy)_82%_86%,transparent_86%),repeating-linear-gradient(90deg,#262c4c_0_12px,#20243d_12px_24px)]"
+            className="relative grid w-full place-items-center border-0 pt-[18px] pb-2.5 shadow-[inset_0_0_0_4px_var(--color-shadow)] [background:linear-gradient(transparent_82%,var(--color-navy)_82%_86%,transparent_86%),repeating-linear-gradient(90deg,light-dark(#edf3fa,#262c4c)_0_12px,light-dark(#fffaf0,#20243d)_12px_24px)]"
           >
             {/* The key restarts the jump animation on every click. */}
             <span

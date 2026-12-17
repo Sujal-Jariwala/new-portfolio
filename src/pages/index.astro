@@ -4,6 +4,7 @@ import Hero from '../components/Home/Hero';
 import Landscape from '../components/Home/Landscape';
 import Partner from '../components/Home/Partner';
 import Inventory from '../components/Home/Inventory';
+import Moves from '../components/Home/Moves';
 import Quests from '../components/Home/Quests';
 import Writings from '../components/Home/Writings';
 import Contact from '../components/Home/Contact';
@@ -13,18 +14,23 @@ const latest = await Promise.all((await getWritings()).slice(0, 2).map(toSummary
 ---
 
 <!--
-  Each section is a React component from src/components/Home.
+  Each section is a component from src/components/Home, written against
+  React's API and run by Preact (see astro.config.mjs).
   A client:* directive makes a section interactive in the browser;
   sections without one are rendered to plain HTML and ship no JavaScript.
   Children passed to an island (the Landscape) stay static HTML too.
 -->
 <Layout>
   <main>
-    <Hero client:load><Landscape /></Hero>
+    <!-- The hero's only script is the trainer card's jump: its entrance is CSS,
+         so it hydrates once the browser is idle rather than competing with the
+         first paint. -->
+    <Hero client:idle><Landscape /></Hero>
     <!-- client:idle hydrates while the browser is idle after load, rather than
          mid-scroll when the section appears, which could stutter. -->
     <Partner client:idle />
     <Inventory client:idle />
+    <Moves client:idle />
     <Quests client:idle />
     <Writings posts={latest} />
     <Contact />
